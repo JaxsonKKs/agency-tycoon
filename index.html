@@ -61,7 +61,7 @@ header{padding:max(10px,env(safe-area-inset-top)) 14px 8px;flex:none}
     <span class="brand"><svg viewBox="0 0 20 24"><rect x="3" y="2" width="14" height="20" fill="#ffe3e6" stroke="#e5243b" stroke-width="2"/><path d="M4 3 L10 1.2 L10 23.6 L4 21.5Z" fill="#be162c"/></svg><span id="name">Mainfront</span></span>
     <button class="hbtn" id="goMore" aria-label="Rebrand and skills"></button>
   </div>
-  <div class="cashbar" id="cb"><div><small>Cash</small><div id="cash">$0</div></div><div class="rt"><div id="ps">$0/sec</div><div id="cps">0 calls/sec</div><div id="rankName"></div></div></div>
+  <div class="cashbar" id="cb"><div><small>Cash</small><div id="cash">$0</div><button id="gemb" class="gemc" aria-label="Gem shop"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3.5h12l3.5 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19M12 20.5 8.5 9 11 3.5M12 20.5 15.5 9 13 3.5"/></svg><b id="gemn">0</b></button></div><div class="rt"><div id="ps">$0/sec</div><div id="cps">0 calls/sec</div><div id="rankName"></div></div></div>
   <div id="fx"></div>
 </header>
 
@@ -297,7 +297,7 @@ nav button.dot::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);
  nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;border-radius:12px}
  nav button.dot::after{left:auto;right:12px;top:50%;margin-top:-4px}
  .panel{grid-column:2;grid-row:2;padding:4px 0 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-content:start;column-gap:12px}
- .panel>.seg,.panel>h2,.panel>h4,.panel>p,.panel>.buy,.panel>.grid2,.panel>.card,.panel>.hero,.panel>.map,.panel>.lx,.panel>.tree,.panel>.btn,.panel>.chips{grid-column:1/-1}
+ .panel>.seg,.panel>h2,.panel>h4,.panel>p,.panel>.buy,.panel>.grid2,.panel>.card,.panel>.hero,.panel>.map,.panel>.lx,.panel>.tree,.panel>.btn,.panel>.chips,.panel>.tower{grid-column:1/-1}
  .panel>.grid2{grid-template-columns:repeat(3,1fr)}
  .lx{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
  .hero{min-height:260px}
@@ -347,8 +347,62 @@ nav button.dot::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);
 @keyframes vring{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
 body.viralfx::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:7;box-shadow:inset 0 0 0 3px #e5243b,inset 0 0 60px rgba(229,36,59,.45);animation:vfx 1s ease-in-out infinite}
 @keyframes vfx{50%{box-shadow:inset 0 0 0 3px #e5243b,inset 0 0 110px rgba(229,36,59,.6)}}
+.tower{position:relative;margin:0 0 12px;padding-left:20px;background:#100e11;border:1px solid var(--line);border-radius:16px;overflow:clip;flex-shrink:0}
+.tower::before{content:'';position:absolute;left:7px;top:52px;bottom:16px;width:6px;border-radius:3px;background:#1e181b;box-shadow:inset 0 0 0 1px #2c2327}
+.roof{position:relative;height:46px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;margin-left:-20px;background:#0c0a0d}
+.sign{font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:#fff;padding:4px 12px;border:2px solid #e5243b;border-radius:7px;background:#1a0b0e;text-shadow:0 0 8px rgba(229,36,59,.9)}
+.ant{position:absolute;left:50%;top:4px;width:2px;height:14px;background:#444}.ant::after{content:'';position:absolute;top:-3px;left:-2px;width:6px;height:6px;border-radius:50%;background:#e5243b;animation:ofblink 1.4s steps(1) infinite}
+@keyframes ofblink{50%{opacity:.15}}
+.fl{position:relative;display:grid;grid-template-columns:58% 42%;align-items:center;border-top:3px solid #2a2226;background:#141114;user-select:none;-webkit-user-select:none;transition:transform .08s}
+.fl.dept{cursor:pointer}.fl.tap{transform:scale(.985)}
+.fl .art svg{display:block;width:100%;height:auto}
+.fl .info{display:flex;flex-direction:column;gap:3px;padding:6px 10px 8px 4px;min-width:0}
+.fl .info b{font-size:14px}.fl .info small{font-size:11px;color:var(--mut);line-height:1.3}
+.fl .info .pile{justify-content:flex-start;max-width:none;min-height:12px}
+.fl .info .pile span{width:auto;margin-left:3px;font-size:11px}
+.fl .info button{margin-top:4px;font-size:11.5px;font-weight:800;padding:8px 6px;border-radius:9px;background:#e5243b;color:#fff}
+.fl .info button:disabled{background:#232327;color:var(--mut)}.fl .info button.on{background:#fff;color:#e5243b}
+.fl.bn{box-shadow:inset 0 0 0 2px #e5243b;animation:bnp 1.6s ease-in-out infinite}
+.fl.bn .info::before{content:'Bottleneck';align-self:flex-start;font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#e5243b;padding:2px 6px;border-radius:4px}
+@media(min-width:900px){.fl{grid-template-columns:minmax(0,330px) 1fr}.fl .info{padding-left:14px}.fl.next{grid-template-columns:200px 1fr}}
+.fl.am{grid-template-columns:auto 1fr;gap:10px;padding:9px 12px;background:repeating-linear-gradient(90deg,#181317 0 22px,#1c161a 22px 24px)}
+.fl.am .ai .ico{width:20px;height:20px;stroke:#ff4d5e}.fl.am b{display:block;font-size:13px}.fl.am small{font-size:11.5px;color:var(--mut)}
+.fl.next{grid-template-columns:26% 74%;background:#120f0b;border-top:3px dashed #5a4526}
+.scaf{align-self:stretch;min-height:96px;background:repeating-linear-gradient(45deg,#3a2c16 0 4px,transparent 4px 14px),repeating-linear-gradient(-45deg,#3a2c16 0 4px,transparent 4px 14px)}
+.ninfo{display:flex;flex-direction:column;gap:4px;padding:10px 12px}.ninfo small{font-size:11px;color:var(--mut)}.ninfo b{font-size:15px}.ninfo .nd{font-size:12.5px;color:#ffd59a}
+.ninfo button{margin-top:4px;padding:9px;border-radius:10px;font-weight:800;font-size:12.5px;background:#232327;color:var(--mut)}.ninfo button.can{background:#e5243b;color:#fff}
+.street{height:12px;margin-left:-20px;background:#0a0a0c;border-top:3px solid #34343c}
+.tower .pbn{margin:8px 12px 10px 0;font-size:12.5px;color:var(--mut)}
+.tower .chip{z-index:3}
+.sign small{display:block;margin-top:1px;font-size:9px;letter-spacing:.22em;color:#ffb3bd;text-align:center;text-shadow:none}
+#rankName{cursor:pointer}#rankName:hover{color:#fff}
+.btn.off{opacity:.45}
+.room .hd{animation:ofbob 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes ofbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.3px)}}
+.room .lt{animation:oflt 4s steps(1) infinite}@keyframes oflt{0%,72%{opacity:1}73%,100%{opacity:.2}}
+.room .scr{animation:ofscr 1.6s steps(2) infinite}@keyframes ofscr{50%{opacity:.95}}
+.room .neon{animation:ofneon 3s infinite}@keyframes ofneon{0%,8%,12%,100%{opacity:1}10%{opacity:.35}}
+.room .code{animation:ofcode 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}@keyframes ofcode{from{transform:scaleX(.35)}to{transform:scaleX(1)}}
+.room .ring{animation:ofring 1.2s ease-out infinite}@keyframes ofring{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.room .plane{animation:ofplane 2.6s ease-in infinite;transform-box:fill-box}@keyframes ofplane{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(26px,-30px);opacity:0}}
+.room .barg{animation:ofbar 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}@keyframes ofbar{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+.room .flame{animation:offl .25s infinite alternate}@keyframes offl{to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.room *{animation:none!important}}
+.gemc{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#fff;background:#1d1013;border:1px solid #4a1820;border-radius:999px;padding:3px 10px}
+.gemc .ico{width:15px;height:15px;stroke:#ff4d5e}
+#gemb{margin-top:5px;cursor:pointer}
+.ms h3{display:flex;justify-content:space-between;align-items:center}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.mt{font-size:13.5px;font-weight:700;margin-bottom:6px}
+.mrow button{min-width:78px;padding:9px 10px;border-radius:10px;background:#232327;color:var(--mut);font-weight:800;font-size:12.5px;display:inline-flex;gap:4px;align-items:center;justify-content:center}
+.mrow button.can{background:#e5243b;color:#fff;animation:bnp 1.4s ease-in-out infinite}
+.mrow .ico{width:14px;height:14px}
+.msf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding-top:9px;border-top:1px solid var(--line)}
+.msf button{background:none;color:var(--red2);font-weight:800;font-size:12px;padding:4px 0}.msf button:disabled{color:var(--mut)}
+.row.lockr{opacity:.5}
 </style>
 <script src="art.js"></script>
+<script src="office.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
