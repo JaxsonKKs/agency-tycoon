@@ -309,7 +309,7 @@ el('dealPing').onclick=()=>{segA='deals';go('agency')};
 function dealsTick(dtMonths){
   s.deals=s.deals.filter(d=>{d.left-=dtMonths;if(d.left<=0){if(Math.random()<.55+(sk('s2')?.15:0)){d.left=d.months;toast(`${d.name} renewed their contract`);return true}toast(`${d.name} ended their contract`);return false}return true});
 }
-function acceptOffer(id){const o=s.offers.find(x=>x.id===id);if(!o)return;if(room()<o.slots){toast('Not enough capacity: hire developers or open a city');return}
+function acceptOffer(id){const o=s.offers.find(x=>x.id===id);if(!o)return;const free=Math.floor(cap()-cli()-dealSlots()+1e-6);if(free<o.slots){toast(`Needs ${o.slots} slot${o.slots>1?'s':''}, you have ${Math.max(0,free)} free. Hire developers or open a city`);return}s.clients=Math.min(s.clients,Math.max(0,cap()-dealSlots()-o.slots));
   s.offers=s.offers.filter(x=>x!==o);earn(o.fee*mult());s.deals.push({id:o.id,name:o.name,city:o.city,mo:o.mo,months:o.months,left:o.months,slots:o.slots});s.st.deals++;
   toast(`Signed ${o.name}: ${$(o.fee*mult())} up front`);build()}
 function negotiate(id){const o=s.offers.find(x=>x.id===id);if(!o||o.neg)return;o.neg=1;s.st.neg++;
@@ -626,7 +626,7 @@ function tick(){
   if(tab==='home'){
     set('hcash',$(s.cash));set('hrank',RANKS[ri][1]);set('hnw',$(netWorth()));set('hps',$(ps)+'/s');{const v=autoCalls()+tapCps();set('hcps',(v<10?v.toFixed(1):fmt(v))+' calls/s')}
     const nx=RANKS[ri+1];if(nx){const lo=Math.log10(Math.max(RANKS[ri][0],1)),hi=Math.log10(nx[0]),v=Math.log10(Math.max(s.life,1));el('hbar').style.width=Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+'%';set('hnext',`Next rank: ${nx[1]} at ${$(nx[0])} earned`)}else{el('hbar').style.width='100%';set('hnext','Top rank reached')}
-    set('t1',`${fmt(cli())} / ${fmt(cap())}`);set('t2',$(mrr()));set('t3',$(invested()));set('t4',$(stockValue()));set('t5',`${s.cities.length} / ${CITIES.length}`);set('t6',$(collection()));
+    set('t1',`${fmt(cli()+dealSlots())} / ${fmt(cap())}`);set('t2',$(mrr()));set('t3',$(invested()));set('t4',$(stockValue()));set('t5',`${s.cities.length} / ${CITIES.length}`);set('t6',$(collection()));
     if(!tick.gT||n-tick.gT>1000){tick.gT=n;
       const parts=[['Agency',agencyRate()],['Businesses',bizRate(true)],['Rent',rentRate()]],tot=Math.max(1e-9,parts.reduce((a,x)=>a+x[1],0));
       setH('brk',parts.map(([nn,v])=>`<div><span>${nn}</span><div class="bar"><i style="width:${(v/tot*100).toFixed(1)}%"></i></div><b>${$(v)}/s</b></div>`).join(''));
