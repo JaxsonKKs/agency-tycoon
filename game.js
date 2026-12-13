@@ -38,8 +38,8 @@ el('goGoals').innerHTML=ic('trophy');el('goMore').innerHTML=ic('door');
 
 /* ================= data ================= */
 const AG=[
- {n:'Friend caller',ic:'headset',c:150,g:1.2,d:()=>`Makes ${callerRate().toFixed(2)} calls/sec`},
- {n:'Web developer',ic:'code',c:400,g:1.2,d:()=>`+${10*capMult()} client capacity`},
+ {n:'Friend caller',ic:'headset',c:150,g:1.2,d:()=>`Makes ${callerRate().toFixed(2)} calls/sec${nextCallerMs()?` · ×2 at ${nextCallerMs()}`:''}`},
+ {n:'Web developer',ic:'code',c:400,g:1.2,d:()=>`Every client pays +6% (now ×${devMult().toFixed(2)})`},
  {n:'Account manager',ic:'acct',c:3000,g:1.34,d:()=>`Cuts churn by 8% each`},
  {n:'Designer',ic:'design',c:15000,g:1.32,d:()=>`Makes care plans worth +10% each`},
  {n:'Sales lead',ic:'lead',c:80000,g:1.38,d:()=>`Callers dial 25% faster each`}
@@ -50,22 +50,22 @@ const UP=[
  {k:'leads',n:'Cleaner lead lists',ic:'referral',max:6,c:l=>3000*8**l,d:()=>`Dead numbers ${pct(bad())} → ${pct(bad()*.72)} of calls`},
  {k:'script',n:'Sharper script',ic:'script',max:18,c:l=>150*3.2**l,d:()=>`Close rate ${pct(cr())} → ${pct(cr(1))}`},
  {k:'dial',n:'Speed dial',ic:'dial',max:9,c:l=>1500*6**l,d:()=>`${cpt()} → ${cpt()+1} calls per tap`},
- {k:'office',n:'Bigger office',ic:'office',max:8,c:l=>15000*25**l,d:()=>`Client capacity ${fmt(cap())} → ${fmt(cap()+baseCap()*capMult())}`},
+ {k:'office',n:'Bigger office',ic:'office',max:8,c:l=>15000*20**l,d:()=>`Care plans ×${2**s.u.office} → ×${2**(s.u.office+1)}`},
  {k:'contract',n:'Annual contracts',ic:'contract',max:6,c:l=>30000*20**l,d:()=>`Churn ${pct2(churn())} → ${pct2(churn()*.8)} a month`},
  {k:'fee',n:'Bigger builds',ic:'fee',max:30,c:l=>600*5**l,d:()=>`Signing fee ${$(fee())} → ${$(fee()*2)}`},
  {k:'ref',n:'Referral program',ic:'referral',max:10,c:l=>50000*10**l,d:()=>`Each client brings ${(s.u.ref*.3).toFixed(1)}% → ${((s.u.ref+1)*.3).toFixed(1)}% of a call/sec`}
 ];
 const BIZ=[
- {n:'Vending machines',a:'vend',c:250,g:1.1,t:5,r:3,m:6000},
- {n:'Power bank rentals',a:'power',c:2500,g:1.12,t:10,r:40,m:8e4},
- {n:'Claw machines',a:'claw',c:25000,g:1.13,t:18,r:380,m:8e5},
- {n:'Car wash',a:'carwash',c:2.5e5,g:1.12,t:32,r:5600,m:2.5e6},
- {n:'Laundromat',a:'laundry',c:1.1e6,g:1.13,t:64,r:72000,m:3.5e7},
- {n:'Storage units',a:'storage',c:1.6e7,g:1.13,t:128,r:1e6,m:5e8},
- {n:'Parking garage',a:'parking',c:2.5e8,g:1.14,t:256,r:1.5e7,m:8e9},
- {n:'Apartment buildings',a:'apart',c:4e9,g:1.14,t:512,r:2.4e8,m:1.2e11}
+ {n:'Vending machines',a:'vend',c:150,g:1.11,t:1,r:1,m:3750},
+ {n:'Power bank rentals',a:'power',c:2000,g:1.115,t:3,r:30,m:5e4},
+ {n:'Claw machines',a:'claw',c:22500,g:1.12,t:6,r:600,m:6.25e5},
+ {n:'Car wash',a:'carwash',c:3e5,g:1.125,t:12,r:1.2e4,m:7.5e6},
+ {n:'Laundromat',a:'laundry',c:4.5e6,g:1.13,t:24,r:2.4e5,m:1e8},
+ {n:'Storage units',a:'storage',c:7.5e7,g:1.135,t:48,r:4.8e6,m:1.5e9},
+ {n:'Parking garage',a:'parking',c:1.25e9,g:1.14,t:96,r:9.6e7,m:2.5e10},
+ {n:'Apartment buildings',a:'apart',c:2.25e10,g:1.145,t:192,r:1.92e9,m:5e11}
 ];
-const BMS=[25,50,100,200,300,400,500];
+const BMS=[10,25,50,100,200,300,400,500];
 const PROPS=[
  {n:'Duplex',t:'Residential',a:'duplex',c:1e5,r:15},
  {n:'Riverfront lofts',t:'Residential',a:'lofts',c:3e5,r:130},
@@ -187,19 +187,23 @@ const ecr=()=>cr()*(1-bad());
 const cpt=()=>1+s.u.dial;
 const capMult=()=>2**s.u.office;
 const cityCap=()=>s.cities.reduce((a,i)=>a+CITIES[i].cap,0);
-const baseCap=()=>25+10*s.ag[1]+cityCap();
-const cap=()=>baseCap()*capMult();
+const cap=()=>Infinity;
+const devMult=()=>1.06**s.ag[1];
+const CMS=[10,25,50,100,200,400];
+const nextCallerMs=()=>CMS.find(t=>s.ag[0]<t);
+const callerMs=()=>2**CMS.filter(t=>s.ag[0]>=t).length;
+const cityCalls=()=>1+s.cities.reduce((a,i)=>a+CITIES[i].cap,0)/100;
 const cityPM=()=>s.cities.reduce((a,i)=>a*CITIES[i].pm,1);
-const plan=()=>5*2.5**s.u.tier*1.1**s.ag[3]*cityPM()*fxm('cli');
+const plan=()=>5*2.5**s.u.tier*1.1**s.ag[3]*devMult()*2**s.u.office*cityPM()*fxm('cli');
 const fee=()=>8*2**s.u.fee*(1+s.u.tier);
 const churn=()=>Math.max(.004,.05*.92**s.ag[2]*.8**s.u.contract*(perk(5)?.7:1)*fxm('churn'));
-const callerRate=()=>.2*(1+.25*s.ag[4]);
-const autoCalls=()=>(s.ag[0]*callerRate()+s.clients*.003*s.u.ref)*(sk('s4')?2:1)*fxm('calls');
+const callerRate=()=>.2*(1+.25*s.ag[4])*callerMs();
+const autoCalls=()=>(s.ag[0]*callerRate()+s.clients*.003*s.u.ref)*(sk('s4')?2:1)*cityCalls()*fxm('calls');
 const dealSlots=()=>s.deals.reduce((a,d)=>a+d.slots,0);
-const room=()=>Math.max(0,cap()-s.clients-dealSlots());
+const room=()=>Infinity;
 const dealMo=()=>s.deals.reduce((a,d)=>a+d.mo,0);
 const mrr=()=>(s.clients*plan()+dealMo())*mult();
-const full=()=>room()<.001;
+const full=()=>false;
 /* managers */
 const mgrOf=i=>s.mgrs.find(m=>m.biz===i);
 const mStr=m=>RAR[m.r].m*(.2+.06*m.l)*(sk('o2')?1.5:1);
@@ -219,7 +223,7 @@ const propSell=i=>PROPS[i].c*PG**(s.props[i].n-1)*.7*fxm('psell');
 const costN=(c,g,o,n)=>c*g**o*(g**n-1)/(g-1);
 const maxN=(c,g,o,mul=1)=>Math.floor(Math.log(s.cash*(g-1)/(c*mul*g**o)+1)/Math.log(g));
 /* rates */
-function agencyRate(){const closesPs=autoCalls()*ecr(),eff=full()?Math.min(closesPs,s.clients*churn()/MONTH):closesPs;return (s.clients*plan()+dealMo())/MONTH*mult()+eff*fee()*mult()}
+function agencyRate(){const eff=autoCalls()*ecr();return (s.clients*plan()+dealMo())/MONTH*mult()+eff*fee()*mult()}
 function bizRate(all){if(bizPaused())return 0;let t=0;const n=now();BIZ.forEach((B,i)=>{const b=s.biz[i];if(b.n&&(auto(i)||all&&(b.on||n-(b.end||0)<2500)))t+=bizPay(i)/bizT(i)*(1+Math.min(.6,mEff(i,'luck')/2))});return t}
 function rentRate(){let t=0;PROPS.forEach((P,i)=>{if(s.props[i].n)t+=propRent(i)*s.props[i].n});return t}
 const passive=()=>agencyRate()+bizRate(false)+rentRate();
@@ -230,7 +234,7 @@ const bizValue=()=>BIZ.reduce((a,B,i)=>a+(s.biz[i].n?costN(B.c,B.g,0,s.biz[i].n)
 const stockValue=()=>STOCKS.reduce((a,S)=>a+((s.pos[S.k]||{}).sh||0)*s.mk[S.k].p,0);
 const netWorth=()=>s.cash+invested()+collection()+bizValue()+stockValue()+mrr()*12;
 function earn(x){s.cash+=x;s.run+=x;s.life+=x}
-function addClients(k){const r=room(),a=Math.min(k,r);s.clients+=a;s.lost+=k-a;return a}
+function addClients(k){s.clients+=k;return k}
 const skillPts=()=>s.rep+Math.floor(s.ach.length/4)-Object.keys(s.sk).reduce((a,k)=>a+(SKILLS.flatMap(b=>b.k).find(x=>x[0]===k)||[0,0,0,0])[3],0);
 
 /* ================= market ================= */
@@ -255,6 +259,12 @@ function idbSave(j){try{if(idb)idb.transaction('kv','readwrite').objectStore('kv
 function save(force){s.last=Date.now();const j=JSON.stringify(s);try{localStorage.setItem(KEY,j)}catch(e){}idbSave(j);cloudSave(force)}
 
 /* ================= UI basics ================= */
+let AC=null;function snd(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,o=AC.createGain();o.connect(AC.destination);o.gain.setValueAtTime(.0001,t);
+  [[1568,0],[2093,.07],[2637,.14]].forEach(([f,d])=>{const v=AC.createOscillator(),gg=AC.createGain();v.type='triangle';v.frequency.value=f;v.connect(gg);gg.connect(AC.destination);gg.gain.setValueAtTime(.0001,t+d);gg.gain.exponentialRampToValueAtTime(.18,t+d+.01);gg.gain.exponentialRampToValueAtTime(.0001,t+d+.35);v.start(t+d);v.stop(t+d+.4)});
+  const nb=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const ns=AC.createBufferSource(),ng=AC.createGain(),hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=4000;ns.buffer=nb;ns.connect(hp);hp.connect(ng);ng.connect(AC.destination);ng.gain.value=.12;ns.start(t+.2)}catch(_){}}
+document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){}},{once:true});
+function bigJump(a,b){snd();try{navigator.vibrate&&navigator.vibrate([40,50,90])}catch(_){}
+  const f=document.createElement('div');f.className='jump';f.innerHTML=`<div><small>Income jump</small><b>${esc(a)}</b><span>${esc(b)}</span></div>`;document.body.appendChild(f);setTimeout(()=>f.remove(),1700)}
 function toast(t){const e=el('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2600)}
 let modalOpen=false;
 function modalHTML(h){el('mc').innerHTML=h;el('modal').style.display='grid';modalOpen=true}
@@ -309,7 +319,7 @@ el('dealPing').onclick=()=>{segA='deals';go('agency')};
 function dealsTick(dtMonths){
   s.deals=s.deals.filter(d=>{d.left-=dtMonths;if(d.left<=0){if(Math.random()<.55+(sk('s2')?.15:0)){d.left=d.months;toast(`${d.name} renewed their contract`);return true}toast(`${d.name} ended their contract`);return false}return true});
 }
-function acceptOffer(id){const o=s.offers.find(x=>x.id===id);if(!o)return;const free=Math.floor(cap()-cli()-dealSlots()+1e-6);if(free<o.slots){toast(`Needs ${o.slots} slot${o.slots>1?'s':''}, you have ${Math.max(0,free)} free. Hire developers or open a city`);return}s.clients=Math.min(s.clients,Math.max(0,cap()-dealSlots()-o.slots));
+function acceptOffer(id){const o=s.offers.find(x=>x.id===id);if(!o)return;
   s.offers=s.offers.filter(x=>x!==o);earn(o.fee*mult());s.deals.push({id:o.id,name:o.name,city:o.city,mo:o.mo,months:o.months,left:o.months,slots:o.slots});s.st.deals++;
   toast(`Signed ${o.name}: ${$(o.fee*mult())} up front`);build()}
 function negotiate(id){const o=s.offers.find(x=>x.id===id);if(!o||o.neg)return;o.neg=1;s.st.neg++;
@@ -450,24 +460,24 @@ function build(){
     p.innerHTML=seg('A',segA,[['calls','Calls & team'],['deals','Deals'],['cities','Cities']]);
     if(segA==='calls'){
       p.innerHTML+=`<div class="card"><div class="grid2">
-      <div><b id="a1"></b><span>capacity used</span></div><div><b id="a2"></b><span id="a2l">care plan / client / mo</span></div>
+      <div><b id="a1"></b><span>clients</span></div><div><b id="a2"></b><span id="a2l">care plan / client / mo</span></div>
       <div><b id="a3"></b><span>churn per month</span></div><div><b id="a4"></b><span>real close rate · avg tap</span></div></div>
       <p id="aw" style="margin:10px 0 0;font-size:13px"></p></div><h4>Team</h4>`+buyBar()+
       AG.map((A,i)=>`<button class="row" data-ag="${i}"><span class="tile">${ic(A.ic)}<b id="ac${i}"></b></span><span><span class="nm">${A.n}</span><span class="ds" id="ad${i}"></span></span><span class="cost" id="ak${i}"></span></button>`).join('')+
       `<h4>Upgrades</h4>`+UP.map((u,j)=>`<button class="row" data-u="${j}"><span class="tile">${ic(u.ic)}<b id="ul${j}"></b></span><span><span class="nm">${u.n}</span><span class="ds" id="ud${j}"></span></span><span class="cost" id="uk${j}"></span></button>`).join('');
     }else if(segA==='deals'){
-      p.innerHTML+=`<p class="ds" style="margin:0 2px 10px">Local businesses call in with bigger offers. Accept for a signing fee plus a monthly retainer, or negotiate for +35% (they might walk). Deals use client capacity.</p>`+
-      (s.offers.length?s.offers.map(o=>`<div class="deal"><div class="top"><div class="av ${o.big?'r3':'r2'}">${esc(initials(o.name).slice(0,2))}</div><div><b>${esc(o.name)}</b><div class="ds">${esc(o.city)}${o.big?' · Big account':''} · uses ${o.slots} slot${o.slots>1?'s':''}</div></div></div>
+      p.innerHTML+=`<p class="ds" style="margin:0 2px 10px">Local businesses call in with bigger offers. Accept for a signing fee plus a monthly retainer, or negotiate for +35% (they might walk).</p>`+
+      (s.offers.length?s.offers.map(o=>`<div class="deal"><div class="top"><div class="av ${o.big?'r3':'r2'}">${esc(initials(o.name).slice(0,2))}</div><div><b>${esc(o.name)}</b><div class="ds">${esc(o.city)}${o.big?' · Big account':''}</div></div></div>
         <div class="nums"><div><span>Signing fee</span><b>${$(o.fee*mult())}</b></div><div><span>Per month</span><b class="upc">${$(o.mo*mult())}</b></div><div><span>Contract</span><b>${o.months} mo</b></div></div>
         <div class="acts"><button class="a" data-acc="${o.id}">Accept</button><button data-neg="${o.id}" ${o.neg?'disabled':''}>${o.neg?'Negotiated':'Negotiate'}</button><button data-dec="${o.id}">Decline</button></div>
         <div class="timer"><i id="ot${o.id}"></i></div></div>`).join(''):`<div class="card"><p style="margin:0">No offers right now. New ones come in every minute or so once you've signed a few clients. Open more cities for bigger deals.</p></div>`)+
       `<h4>Retainer clients · ${s.deals.length} · ${$(dealMo()*mult())}/mo</h4>`+
-      (s.deals.length?`<div class="card"><div class="list">${s.deals.map(d=>`<div><span>${esc(d.name)}<small>${esc(d.city)} · ${d.slots} slot${d.slots>1?'s':''}</small></span><span style="text-align:right"><b style="color:var(--ink)">${$(d.mo*mult())}/mo</b><small id="dl${d.id}"></small></span></div>`).join('')}</div></div>`:'<p class="ds" style="margin:0 4px">None yet.</p>');
+      (s.deals.length?`<div class="card"><div class="list">${s.deals.map(d=>`<div><span>${esc(d.name)}<small>${esc(d.city)}</small></span><span style="text-align:right"><b style="color:var(--ink)">${$(d.mo*mult())}/mo</b><small id="dl${d.id}"></small></span></div>`).join('')}</div></div>`:'<p class="ds" style="margin:0 4px">None yet.</p>');
     }else{
       const ci=selCity??CITIES.findIndex((C,i)=>!s.cities.includes(i));selCity=ci<0?0:ci;const C=CITIES[selCity],own=s.cities.includes(selCity);
       p.innerHTML+=`<div class="map">${mapSVG()}</div>
       <div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile">${ic('pin')}</div><div><b style="font-size:18px">${C.n}</b><div class="ds">${own?'Office open':'No office yet'}</div></div></div>
-      <div class="grid2" style="margin-top:10px"><div><b>×${C.pm}</b><span>care plan prices</span></div><div><b>+${C.cap}</b><span>client capacity</span></div><div><b>×${Math.sqrt(C.dm).toFixed(1)}</b><span>deal size from here</span></div><div><b>${own?'Open':$(C.c)}</b><span>${own?'status':'office cost'}</span></div></div>
+      <div class="grid2" style="margin-top:10px"><div><b>×${C.pm}</b><span>care plan prices</span></div><div><b>+${C.cap}%</b><span>calls/sec (more leads)</span></div><div><b>×${Math.sqrt(C.dm).toFixed(1)}</b><span>deal size from here</span></div><div><b>${own?'Open':$(C.c)}</b><span>${own?'status':'office cost'}</span></div></div>
       ${own?'':`<button class="btn" id="openCity">Open ${C.n} office · ${$(C.c)}</button>`}</div>
       <div class="grid2"><div><b>${s.cities.length}/${CITIES.length}</b><span>cities</span></div><div><b>×${cityPM().toFixed(2)}</b><span>plan price from cities</span></div></div>`;
       const oc=el('openCity');if(oc)oc.onclick=()=>{if(s.cash>=C.c){s.cash-=C.c;s.cities.push(selCity);toast(`${C.n} office is open`);selCity=null;build()}else toast(`You need ${$(C.c)}`)};
@@ -475,9 +485,9 @@ function build(){
   }else if(tab==='biz'){
     p.innerHTML=seg('B',segB,[['biz','Businesses'],['mgr','Managers']]);
     if(segB==='biz'){const v=bizVis();
-      p.innerHTML+=`<p class="ds" style="margin:0 2px 8px">Tap a picture to run it, or give it a manager. Every 25, 50, 100… owned doubles its speed.</p>`+buyBar()+
+      p.innerHTML+=`<p class="ds" style="margin:0 2px 8px">Tap a picture to run it, or give it a manager. Hitting 10, 25, 50, 100… owned doubles its speed.</p>`+buyBar()+
       v.map(i=>{const B=BIZ[i],m=mgrOf(i);return `<div class="bz" id="bzc${i}"><button data-run="${i}" aria-label="Run ${B.n}">${pic(B.a,'','id="bt'+i+'"')}</button><div>
-        <div class="bhd"><b>${B.n}</b><span id="bo${i}"></span></div>
+        <div class="bhd"><b>${B.n}</b><span id="bo${i}"></span></div><div class="ds" id="bx${i}" style="margin:2px 0 4px;color:var(--red2);font-size:12px"></div>
         ${m?`<div class="mtag">${esc(m.nm)} · ${MTRAITS.find(t=>t.k===m.t).n} Lv ${m.l}</div>`:''}
         <div class="pb"><i id="bp${i}"></i><span><span id="bv${i}"></span><span id="bl${i}"></span></span></div>
         <div class="bbt"><button data-bbuy="${i}" id="bb${i}"></button><button data-mgr="${i}" id="bm${i}"></button></div></div></div>`}).join('')+
@@ -579,9 +589,9 @@ el('panel').addEventListener('click',e=>{
   if(d.qty){qty=d.qty==='max'?'max':+d.qty;build();return}
   if(d.cat){luxCat=d.cat;build();return}
   if(d.own){luxOwned=!luxOwned;build();return}
-  if(d.ag!=null){const i=+d.ag,A=AG[i],n=amt(A.c,A.g,s.ag[i]),c=costN(A.c,A.g,s.ag[i],n);if(s.cash>=c){s.cash-=c;s.ag[i]+=n;tick()}}
-  if(d.u!=null){const u=UP[+d.u],l=s.u[u.k],c=u.c(l);if(l<u.max&&s.cash>=c){s.cash-=c;s.u[u.k]++;if(u.k==='tier')toast(`Upgraded to ${TIERS[s.u.tier]} plans: every client now pays more`);tick()}}
-  if(d.bbuy!=null){const i=+d.bbuy,B=BIZ[i],b=s.biz[i],mul=bizCostMul(i),n=amt(B.c,B.g,b.n,mul),c=costN(B.c,B.g,b.n,n)*mul;if(s.cash>=c){const t0=bizT(i);s.cash-=c;b.n+=n;if(bizT(i)<t0)toast(`${B.n} hit ${b.n}: twice as fast!`);tick()}}
+  if(d.ag!=null){const i=+d.ag,A=AG[i],n=amt(A.c,A.g,s.ag[i]),c=costN(A.c,A.g,s.ag[i],n);if(s.cash>=c){const m0=callerMs();s.cash-=c;s.ag[i]+=n;if(i===0&&callerMs()>m0)bigJump('Callers ×2 speed',`${s.ag[0]} callers on the phones`);tick()}}
+  if(d.u!=null){const u=UP[+d.u],l=s.u[u.k],c=u.c(l);if(l<u.max&&s.cash>=c){s.cash-=c;s.u[u.k]++;if(u.k==='tier')bigJump(`${TIERS[s.u.tier]} plans`,'Every client now pays ×2.5');if(u.k==='office')bigJump('Bigger office','Every care plan ×2');tick()}}
+  if(d.bbuy!=null){const i=+d.bbuy,B=BIZ[i],b=s.biz[i],mul=bizCostMul(i),n=amt(B.c,B.g,b.n,mul),c=costN(B.c,B.g,b.n,n)*mul;if(s.cash>=c){const t0=bizT(i);s.cash-=c;b.n+=n;if(bizT(i)<t0)bigJump(`${B.n} ×2 speed`,`You own ${b.n}`);tick()}}
   if(d.mgr!=null){const i=+d.mgr;if(mgrOf(i)||s.biz[i].m){segB='mgr';build();return}const c=mgrCost(i);if(s.biz[i].n&&s.cash>=c){s.cash-=c;s.biz[i].m=1;toast(`Manager hired: ${BIZ[i].n} now run themselves`);tick()}}
   if(d.run!=null){const b=s.biz[+d.run];if(b.n&&!auto(+d.run)&&!b.on&&!bizPaused()){b.on=1;b.p=0;tick()}}
   if(d.hire)hire(d.hire);
@@ -622,21 +632,21 @@ function tick(){
   el('goMore').classList.toggle('dot',(s.run>=1e7||skillPts()>0)&&tab!=='more');
   T[2].classList.toggle('dot',tab!=='biz'&&s.biz.some((b,i)=>b.n&&!auto(i)&&!b.on));
   T[1].classList.toggle('dot',tab!=='agency'&&(full()||s.offers.length>0));
-  setH('stats',full()?'<b style="color:var(--red2)">At capacity</b>: hire developers or open a city':s.calls?`<b>${fmt(Math.floor(s.calls))}</b> calls · <b>${fmt(Math.floor(s.closes))}</b> signed · ${TIERS[s.u.tier]} plans`:'Tap the phone to cold call leads');
+  setH('stats',s.calls?`<b>${fmt(Math.floor(s.calls))}</b> calls · <b>${fmt(Math.floor(s.closes))}</b> signed · ${TIERS[s.u.tier]} plans`:'Tap the phone to cold call leads');
   if(tab==='home'){
     set('hcash',$(s.cash));set('hrank',RANKS[ri][1]);set('hnw',$(netWorth()));set('hps',$(ps)+'/s');{const v=autoCalls()+tapCps();set('hcps',(v<10?v.toFixed(1):fmt(v))+' calls/s')}
     const nx=RANKS[ri+1];if(nx){const lo=Math.log10(Math.max(RANKS[ri][0],1)),hi=Math.log10(nx[0]),v=Math.log10(Math.max(s.life,1));el('hbar').style.width=Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+'%';set('hnext',`Next rank: ${nx[1]} at ${$(nx[0])} earned`)}else{el('hbar').style.width='100%';set('hnext','Top rank reached')}
-    set('t1',`${fmt(cli()+dealSlots())} / ${fmt(cap())}`);set('t2',$(mrr()));set('t3',$(invested()));set('t4',$(stockValue()));set('t5',`${s.cities.length} / ${CITIES.length}`);set('t6',$(collection()));
+    set('t1',`${fmt(cli()+s.deals.length)}`);set('t2',$(mrr()));set('t3',$(invested()));set('t4',$(stockValue()));set('t5',`${s.cities.length} / ${CITIES.length}`);set('t6',$(collection()));
     if(!tick.gT||n-tick.gT>1000){tick.gT=n;
       const parts=[['Agency',agencyRate()],['Businesses',bizRate(true)],['Rent',rentRate()]],tot=Math.max(1e-9,parts.reduce((a,x)=>a+x[1],0));
       setH('brk',parts.map(([nn,v])=>`<div><span>${nn}</span><div class="bar"><i style="width:${(v/tot*100).toFixed(1)}%"></i></div><b>${$(v)}/s</b></div>`).join(''));
       setH('gl',goals().map(g=>`<div><div class="t">${esc(g.n)}<span>${pct(Math.min(1,g.p))}</span></div><small>${esc(g.d)}</small><div class="bar"><i style="width:${Math.min(100,g.p*100).toFixed(1)}%"></i></div></div>`).join(''))}
   }else if(tab==='agency'){
     if(segA==='calls'){
-      set('a1',`${fmt(cli()+dealSlots())} / ${fmt(cap())}`);set('a2',$(plan()*mult()));set('a2l',`${TIERS[s.u.tier]} plan / client / mo`);
+      set('a1',`${fmt(cli())}${s.deals.length?' + '+s.deals.length:''}`);set('a2',$(plan()*mult()));set('a2l',`${TIERS[s.u.tier]} plan / client / mo`);
       set('a3',pct2(churn()));set('a4',`${pct2(ecr())} · ${$(ecr()*cpt()*fee()*mult())}`);
       const aw=el('aw');aw.className=full()?'warn':'';
-      set('aw',full()?`You're full. New deals are lost until you hire Web developers, get a Bigger office or open a new city.`:`Cold calling is the grind: ${pct(bad())} of numbers are dead and only ${pct(cr())} of real answers say yes. Your team makes ${fmt(autoCalls())} calls/sec. Clients pay every ${MONTH}s; ${pct2(churn())} cancel each month.`);
+      set('aw',`Cold calling is the grind: ${pct(bad())} of numbers are dead and only ${pct(cr())} of real answers say yes. Your team makes ${fmt(autoCalls())} calls/sec. Clients pay every ${MONTH}s; ${pct2(churn())} cancel each month.`);
       AG.forEach((A,i)=>{const nn=amt(A.c,A.g,s.ag[i]),c=costN(A.c,A.g,s.ag[i],nn),row=el('ac'+i).closest('.row');
         set('ac'+i,String(s.ag[i]));setRow(row,s.cash>=c);set('ad'+i,A.d());setH('ak'+i,`${$(c)}<small>hire ${nn}</small>`)});
       UP.forEach((u,j)=>{const l=s.u[u.k],mx=l>=u.max,c=u.c(l),row=el('ul'+j).closest('.row');
@@ -647,7 +657,7 @@ function tick(){
     }
   }else if(tab==='biz'){
     if(segB==='biz')bizVis().forEach(i=>{const B=BIZ[i],b=s.biz[i],T_=bizT(i),mul=bizCostMul(i),nn=amt(B.c,B.g,b.n,mul),c=costN(B.c,B.g,b.n,nn)*mul,mc=mgrCost(i),au=auto(i);
-      set('bo'+i,b.n?`${b.n} owned${au?' · auto':''}`:'Not owned');
+      {const nx=BMS.find(t=>b.n<t);set('bo'+i,b.n?`${b.n}${nx?'/'+nx:''} owned${au?' · auto':''}`:'Not owned');set('bx'+i,nx?`×2 speed at ${nx} owned`:'All speed boosts unlocked')}
       el('bt'+i).classList.toggle('idle',!!(b.n&&!au&&!b.on&&!bizPaused()));
       el('bp'+i).style.width=(bizPaused()?0:au&&T_<.3?100:(b.on||au?Math.min(100,b.p/T_*100):0))+'%';
       set('bv'+i,$(b.n?bizPay(i):B.r*mult()));set('bl'+i,bizPaused()?'Paused':b.on||au?tm(Math.max(0,T_-b.p)):tm(T_));

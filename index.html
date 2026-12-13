@@ -313,6 +313,13 @@ nav button.dot::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);
 }
 @media (min-width:900px) and (max-width:1320px){#dealPing{right:30px}}
 @media (min-width:900px) and (max-width:1100px){.app{grid-template-columns:76px minmax(0,1fr) 280px}nav button{justify-content:center;font-size:0;gap:0}nav button .ico{width:26px;height:26px}#dial{width:140px}}
+.jump{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;animation:jf 1.7s ease-out forwards;background:radial-gradient(circle at 50% 45%,rgba(229,36,59,.55),rgba(229,36,59,.12) 45%,transparent 75%)}
+.jump div{text-align:center;transform:scale(.6);background:#120a0c;border:1px solid #e5243b;border-radius:18px;padding:18px 26px;max-width:80vw;box-shadow:0 0 0 1px rgba(229,36,59,.3),0 20px 60px rgba(0,0,0,.6);animation:jp 1.7s cubic-bezier(.2,1.6,.4,1) forwards}
+.jump small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#ffd6db}
+.jump b{display:block;margin-top:6px;font-size:28px;line-height:1.1;font-weight:900;color:#fff;text-shadow:0 2px 0 #7a0d1a,0 0 24px rgba(229,36,59,.9)}
+.jump span{display:block;margin-top:4px;font-size:15px;font-weight:700;color:#fff}
+@keyframes jf{0%{opacity:0;background-color:rgba(255,255,255,.35)}8%{opacity:1}20%{background-color:transparent}80%{opacity:1}100%{opacity:0}}
+@keyframes jp{0%{transform:scale(.6)}25%{transform:scale(1.08)}35%{transform:scale(1)}100%{transform:scale(1)}}
 </style>
 <script src="art.js"></script>
 <script src="game.js"></script>
