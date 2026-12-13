@@ -266,12 +266,13 @@ function offline(){const o=perk(3)||sk('o3'),capH=o?8:4,rt=o?1:.5,gap=Math.min((
     if(g>0){earn(g);s.deals.forEach(d=>{d.left-=gap/MONTH});toast(`While you were away you made ${$(g)}`)}}s.last=Date.now()}
 
 /* ================= tapping ================= */
-const stage=el('stage'),dial=el('dial');
+const stage=el('stage'),dial=el('dial'),tapLog=[];
+function tapCps(){const t=Date.now()-5000;while(tapLog.length&&tapLog[0][0]<t)tapLog.shift();return tapLog.reduce((a,b)=>a+b[1],0)/5}
 function pop(host,x,y,t,cls=''){if(host.querySelectorAll('.pop').length>14)return;const p=document.createElement('div');p.className='pop '+cls;p.textContent=t;p.style.left=x+'px';p.style.top=y+'px';host.appendChild(p);setTimeout(()=>p.remove(),900)}
 dial.addEventListener('pointerdown',e=>{
   e.preventDefault();
   const n=cpt();let k=0,dead=0;for(let i=0;i<n;i++){if(Math.random()<bad())dead++;else if(Math.random()<cr())k++}
-  s.calls+=n;
+  s.calls+=n;tapLog.push([Date.now(),n]);
   const r=stage.getBoundingClientRect(),x=e.clientX-r.left+(Math.random()*30-15),y=e.clientY-r.top-18;
   if(k){const a=addClients(k);s.closes+=a;
     if(a){const g=a*fee()*mult();earn(g);pop(stage,x,y,`+${a>1?a+' clients':'client'} · ${$(g)}`)}
@@ -437,7 +438,7 @@ function build(){
   if(tab==='home'){
     p.innerHTML=`<div class="hero"><div class="sky">${SKY}</div><div class="in">
       <div><div class="lab">Cash</div><div id="hcash"></div></div><span class="pill" id="hrank"></span>
-      <div class="two"><div><span>Net worth</span><b id="hnw"></b></div><div><span>Income</span><b id="hps"></b></div></div>
+      <div class="two"><div><span>Net worth</span><b id="hnw"></b></div><div><span>Income</span><b id="hps"></b><small id="hcps" style="display:block;font-size:12px;color:var(--mut);margin-top:2px"></small></div></div>
       <div><div class="bar"><i id="hbar"></i></div><div class="lab" style="font-size:12px;margin-top:5px" id="hnext"></div></div></div></div>
       <div class="grid2" style="margin:10px 0">
         <div><span>Clients</span><b id="t1"></b></div><div><span>MRR</span><b id="t2" style="color:var(--red2)"></b></div>
@@ -610,7 +611,7 @@ const setH=(id,v)=>{const e=el(id);if(e&&e.innerHTML!==v)e.innerHTML=v};
 function tick(){
   if(sigNow()!==sig){build();return}
   const ps=rate(),n=now();
-  set('cash',$(s.cash));set('ps',$(ps)+'/sec');set('name',s.name);
+  set('cash',$(s.cash));set('ps',$(ps)+'/sec');{const a=autoCalls(),tc=tapCps(),f=v=>v<10?v.toFixed(1):fmt(v);setH('cps',`${f(a+tc)} calls/sec`+(tc>0?` <small>(${f(tc)} you)</small>`:''))}set('name',s.name);
   let ri=0;RANKS.forEach((r,i)=>{if(s.life>=r[0])ri=i});
   set('rankName',RANKS[ri][1]+(s.rep?` · Rep ${s.rep}`:''));
   /* effect chips */
@@ -623,7 +624,7 @@ function tick(){
   T[1].classList.toggle('dot',tab!=='agency'&&(full()||s.offers.length>0));
   setH('stats',full()?'<b style="color:var(--red2)">At capacity</b>: hire developers or open a city':s.calls?`<b>${fmt(Math.floor(s.calls))}</b> calls · <b>${fmt(Math.floor(s.closes))}</b> signed · ${TIERS[s.u.tier]} plans`:'Tap the phone to cold call leads');
   if(tab==='home'){
-    set('hcash',$(s.cash));set('hrank',RANKS[ri][1]);set('hnw',$(netWorth()));set('hps',$(ps)+'/s');
+    set('hcash',$(s.cash));set('hrank',RANKS[ri][1]);set('hnw',$(netWorth()));set('hps',$(ps)+'/s');{const v=autoCalls()+tapCps();set('hcps',(v<10?v.toFixed(1):fmt(v))+' calls/s')}
     const nx=RANKS[ri+1];if(nx){const lo=Math.log10(Math.max(RANKS[ri][0],1)),hi=Math.log10(nx[0]),v=Math.log10(Math.max(s.life,1));el('hbar').style.width=Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+'%';set('hnext',`Next rank: ${nx[1]} at ${$(nx[0])} earned`)}else{el('hbar').style.width='100%';set('hnext','Top rank reached')}
     set('t1',`${fmt(cli())} / ${fmt(cap())}`);set('t2',$(mrr()));set('t3',$(invested()));set('t4',$(stockValue()));set('t5',`${s.cities.length} / ${CITIES.length}`);set('t6',$(collection()));
     if(!tick.gT||n-tick.gT>1000){tick.gT=n;
