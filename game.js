@@ -39,27 +39,27 @@ el('goGoals').innerHTML=ic('trophy');el('goMore').innerHTML=ic('door');
 /* ================= data ================= */
 const AG=[
  {n:'Friend caller',ic:'headset',c:150,g:1.2,d:()=>`Makes ${callerRate().toFixed(2)} calls/sec${nextCallerMs()?` · ×2 at ${nextCallerMs()}`:''}`},
- {n:'Web developer',ic:'code',c:400,g:1.2,d:()=>`Every client pays +6% (now ×${devMult().toFixed(2)})`},
+ {n:'Web developer',ic:'code',c:400,g:1.2,d:()=>`Every client pays +4% more (now ×${devMult().toFixed(2)})`},
  {n:'Account manager',ic:'acct',c:3000,g:1.34,d:()=>`Cuts churn by 8% each`},
- {n:'Designer',ic:'design',c:15000,g:1.32,d:()=>`Makes care plans worth +10% each`},
+ {n:'Designer',ic:'design',c:15000,g:1.32,d:()=>`Every care plan +10% (adds up)`},
  {n:'Sales lead',ic:'lead',c:80000,g:1.38,d:()=>`Callers dial 25% faster each`}
 ];
 const TIERS=['Basic','Standard','Plus','Pro','Business','Premium','Enterprise','Corporate','National'];
 const UP=[
- {k:'tier',n:'Care plan tier',ic:'tier',max:8,c:l=>2500*12**l,d:()=>`${TIERS[s.u.tier]} → ${TIERS[s.u.tier+1]}: every client pays ×2.5`},
+ {k:'tier',n:'Care plan tier',ic:'tier',max:8,c:l=>5000*35**l,d:()=>`${TIERS[s.u.tier]} → ${TIERS[s.u.tier+1]}: every client pays ×2`},
  {k:'leads',n:'Cleaner lead lists',ic:'referral',max:6,c:l=>3000*8**l,d:()=>`Dead numbers ${pct(bad())} → ${pct(bad()*.72)} of calls`},
  {k:'script',n:'Sharper script',ic:'script',max:18,c:l=>150*3.2**l,d:()=>`Close rate ${pct(cr())} → ${pct(cr(1))}`},
  {k:'dial',n:'Speed dial',ic:'dial',max:9,c:l=>1500*6**l,d:()=>`${cpt()} → ${cpt()+1} calls per tap`},
- {k:'office',n:'Bigger office',ic:'office',max:8,c:l=>15000*20**l,d:()=>`Care plans ×${2**s.u.office} → ×${2**(s.u.office+1)}`},
+ {k:'office',n:'Bigger office',ic:'office',max:8,c:l=>50000*70**l,d:()=>`Care plans ×${fmt(1.5**s.u.office)} → ×${fmt(1.5**(s.u.office+1))}`},
  {k:'contract',n:'Annual contracts',ic:'contract',max:6,c:l=>30000*20**l,d:()=>`Churn ${pct2(churn())} → ${pct2(churn()*.8)} a month`},
- {k:'fee',n:'Bigger builds',ic:'fee',max:30,c:l=>600*5**l,d:()=>`Signing fee ${$(fee())} → ${$(fee()*2)}`},
- {k:'ref',n:'Referral program',ic:'referral',max:10,c:l=>50000*10**l,d:()=>`Each client brings ${(s.u.ref*.3).toFixed(1)}% → ${((s.u.ref+1)*.3).toFixed(1)}% of a call/sec`}
+ {k:'fee',n:'Bigger builds',ic:'fee',max:15,c:l=>600*5**l,d:()=>`Signing fee ${$(fee())} → ${$(fee()*2)}`},
+ {k:'ref',n:'Referral program',ic:'referral',max:10,c:l=>50000*10**l,d:()=>`Clients refer friends: calls/sec +${s.u.ref*15}% → +${(s.u.ref+1)*15}%`}
 ];
 const BIZ=[
  {n:'Vending machines',a:'vend',c:150,g:1.11,t:1,r:1,m:3750},
  {n:'Power bank rentals',a:'power',c:2000,g:1.115,t:3,r:30,m:5e4},
  {n:'Claw machines',a:'claw',c:22500,g:1.12,t:6,r:600,m:6.25e5},
- {n:'Car wash',a:'carwash',c:3e5,g:1.125,t:12,r:1.2e4,m:7.5e6},
+ {n:'Car wash',a:'carwash',c:1.5e6,g:1.125,t:12,r:1.2e4,m:7.5e6},
  {n:'Laundromat',a:'laundry',c:4.5e6,g:1.13,t:24,r:2.4e5,m:1e8},
  {n:'Storage units',a:'storage',c:7.5e7,g:1.135,t:48,r:4.8e6,m:1.5e9},
  {n:'Parking garage',a:'parking',c:1.25e9,g:1.14,t:96,r:9.6e7,m:2.5e10},
@@ -68,12 +68,12 @@ const BIZ=[
 const BMS=[10,25,50,100,200,300,400,500];
 const PROPS=[
  {n:'Duplex',t:'Residential',a:'duplex',c:1e5,r:15},
- {n:'Riverfront lofts',t:'Residential',a:'lofts',c:3e5,r:130},
+ {n:'Riverfront lofts',t:'Residential',a:'lofts',c:1.5e6,r:130},
  {n:'Strip mall',t:'Retail',a:'mall',c:3.5e6,r:1400},
  {n:'Cold storage warehouse',t:'Industrial',a:'warehouse',c:4e7,r:15000},
  {n:'Glass office tower',t:'Commercial',a:'tower',c:5e8,r:1.7e5},
  {n:'Data campus',t:'Technology',a:'data',c:6e9,r:1.9e6},
- {n:'Resort hotel',t:'Hospitality',a:'hotel',c:8e10,r:2.4e7},
+ {n:'Resort hotel',t:'Hospitality',a:'hotel',c:4e11,r:2.4e7},
  {n:'Skyscraper',t:'Landmark',a:'sky',c:1e12,r:2.8e8},
  {n:'Stadium',t:'Landmark',a:'stadium',c:1.5e13,r:4e9}
 ];
@@ -93,21 +93,22 @@ const LUX=[
  {n:'Hilltop mansion',k:'Houses',a:'mansion',c:8e8,d:'Columns, wings, the works.'},
  {n:'Speedboat',k:'Rides',a:'boat',c:1.5e6,d:'Fast on flat water.'},
  {n:'Helicopter',k:'Rides',a:'heli',c:2.5e7,d:'Skip the traffic on Hwy 16.'},
- {n:'Private jet',k:'Rides',a:'jet',c:3e8,d:'Wheels up whenever you say.'},
+ {n:'Private jet',k:'Rides',a:'jet',c:1.5e9,d:'Wheels up whenever you say.'},
  {n:'Mega yacht',k:'Rides',a:'yacht',c:5e9,d:'Three decks and a crew.'}
 ];
 const LUXB=.03;
 const CITIES=[
  {n:'Stony Plain',x:112,y:121,c:0,pm:1,cap:0,dm:1},
- {n:'Edmonton',x:124,y:113,c:3e5,pm:1.2,cap:8,dm:1.6},
- {n:'Calgary',x:118,y:142,c:1.5e6,pm:1.25,cap:15,dm:2.5},
- {n:'Saskatoon',x:166,y:128,c:2e7,pm:1.2,cap:20,dm:3.5},
- {n:'Vancouver',x:60,y:146,c:3e8,pm:1.35,cap:40,dm:6},
- {n:'Winnipeg',x:220,y:146,c:4e9,pm:1.3,cap:60,dm:9},
- {n:'Toronto',x:300,y:184,c:8e10,pm:1.5,cap:120,dm:20},
- {n:'Montreal',x:338,y:166,c:1.5e12,pm:1.5,cap:200,dm:40},
- {n:'Halifax',x:384,y:164,c:3e13,pm:1.4,cap:300,dm:80}
+ {n:'Edmonton',x:124,y:113,c:8e6,pm:1.2,cap:8,dm:1.6},
+ {n:'Calgary',x:118,y:142,c:8e6,pm:1.25,cap:15,dm:2.5},
+ {n:'Saskatoon',x:166,y:128,c:1e8,pm:1.2,cap:20,dm:3.5},
+ {n:'Vancouver',x:60,y:146,c:1.5e9,pm:1.35,cap:40,dm:6},
+ {n:'Winnipeg',x:220,y:146,c:2e10,pm:1.3,cap:60,dm:9},
+ {n:'Toronto',x:300,y:184,c:4e11,pm:1.5,cap:120,dm:20},
+ {n:'Montreal',x:338,y:166,c:8e12,pm:1.5,cap:200,dm:40},
+ {n:'Halifax',x:384,y:164,c:1.5e14,pm:1.4,cap:300,dm:80}
 ];
+const CK=3;UP.forEach(u=>{const f=u.c;u.c=l=>f(l)*CK});BIZ.forEach(B=>{B.c*=CK;B.m*=CK});AG.forEach(A=>A.c*=CK);CITIES.forEach(C=>C.c*=CK);
 const STOCKS=[
  {k:'MFNT',n:'Mainfront Media',p:20,v:.035},
  {k:'PRRY',n:'Prairie Energy',p:45,v:.025},
@@ -188,17 +189,17 @@ const cpt=()=>1+s.u.dial;
 const capMult=()=>2**s.u.office;
 const cityCap=()=>s.cities.reduce((a,i)=>a+CITIES[i].cap,0);
 const cap=()=>Infinity;
-const devMult=()=>1.06**s.ag[1];
+const devMult=()=>1+.04*s.ag[1];
 const CMS=[10,25,50,100,200,400];
 const nextCallerMs=()=>CMS.find(t=>s.ag[0]<t);
 const callerMs=()=>2**CMS.filter(t=>s.ag[0]>=t).length;
 const cityCalls=()=>1+s.cities.reduce((a,i)=>a+CITIES[i].cap,0)/100;
 const cityPM=()=>s.cities.reduce((a,i)=>a*CITIES[i].pm,1);
-const plan=()=>5*2.5**s.u.tier*1.1**s.ag[3]*devMult()*2**s.u.office*cityPM()*fxm('cli');
+const plan=()=>5*2**s.u.tier*(1+.1*s.ag[3])*devMult()*1.5**s.u.office*cityPM()*fxm('cli');
 const fee=()=>8*2**s.u.fee*(1+s.u.tier);
-const churn=()=>Math.max(.004,.05*.92**s.ag[2]*.8**s.u.contract*(perk(5)?.7:1)*fxm('churn'));
+const churn=()=>Math.max(.01,.05*.92**s.ag[2]*.8**s.u.contract*(perk(5)?.7:1)*fxm('churn'));
 const callerRate=()=>.2*(1+.25*s.ag[4])*callerMs();
-const autoCalls=()=>(s.ag[0]*callerRate()+s.clients*.003*s.u.ref)*(sk('s4')?2:1)*cityCalls()*fxm('calls');
+const autoCalls=()=>(s.ag[0]*callerRate())*(1+.15*s.u.ref)*(sk('s4')?2:1)*cityCalls()*fxm('calls');
 const dealSlots=()=>s.deals.reduce((a,d)=>a+d.slots,0);
 const room=()=>Infinity;
 const dealMo=()=>s.deals.reduce((a,d)=>a+d.mo,0);
@@ -256,6 +257,15 @@ try{const rq=indexedDB.open('agency-tycoon-3',1);rq.onupgradeneeded=()=>rq.resul
   try{const g=idb.transaction('kv').objectStore('kv').get(KEY);g.onsuccess=()=>{try{const r=g.result&&JSON.parse(g.result);if(r&&(r.life||0)>s.life+1){s=load(r);initMk();offline();build();toast('Progress restored from backup')}}catch(_){}}}catch(_){}}}catch(_){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 function idbSave(j){try{if(idb)idb.transaction('kv','readwrite').objectStore('kv').put(j,KEY)}catch(_){}}
+const TK='agency-tycoon-tester';let TS=null,tLastIn=Date.now(),tSes=0;
+function tst(){if(!TS){try{TS=JSON.parse(localStorage.getItem(TK))}catch(_){}TS=TS||{first:Date.now(),days:[],ses:0,act:0,long:0,lastAct:0}}return TS}
+const tDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{tLastIn=Date.now()},{passive:true}));
+setInterval(()=>{if(document.hidden||Date.now()-tLastIn>60000)return;const T=tst(),n=Date.now();
+  if(n-T.lastAct>30*60000){T.ses++;tSes=0}const d=tDay();if(!T.days.includes(d))T.days.push(d);
+  T.act+=5;tSes+=5;T.long=Math.max(T.long,tSes);T.lastAct=n;try{localStorage.setItem(TK,JSON.stringify(T))}catch(_){}},5000);
+function tstText(){const T=tst(),fd=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  return `Agency Tycoon stats\nStarted: ${fd(T.first)}\nDays played: ${T.days.length} (came back another day: ${T.days.length>1?'yes':'no'})\nSessions: ${T.ses}\nTime played: ${dur(T.act*1000)}\nLongest session: ${dur(T.long*1000)}\nLast played: ${fd(T.lastAct)}\nNet worth: ${$(netWorth())} · Rebrands: ${s.rebrands}`}
 function save(force){s.last=Date.now();const j=JSON.stringify(s);try{localStorage.setItem(KEY,j)}catch(e){}idbSave(j);cloudSave(force)}
 
 /* ================= UI basics ================= */
@@ -305,7 +315,7 @@ function viralTick(n){
 /* ================= client deals ================= */
 function makeOffer(big){
   const ci=pick(s.cities),C=CITIES[ci],size=rnd(3,12)*(sk('s3')?1.5:1)*(big?4:1);
-  const mo=5*2.5**s.u.tier*1.1**s.ag[3]*cityPM()*size*Math.sqrt(C.dm);
+  const mo=5*2**s.u.tier*(1+.1*s.ag[3])*cityPM()*size*Math.sqrt(C.dm);
   return {id:uid(),name:`${pick(DN1)} ${pick(DN2)} ${pick(DN3)}`.trim(),city:C.n,mo,fee:mo*rnd(1.2,2.2),months:Math.round(rnd(6,24)),slots:Math.max(1,Math.ceil(size/3)),exp:now()+45000,neg:0,big:!!big};
 }
 function offerTick(n){
@@ -539,7 +549,7 @@ function build(){
     <div><b id="g5"></b><span>earned all-time</span></div><div><b id="g4"></b><span>peak MRR</span></div>
     <div><b id="g7"></b><span>this run</span></div><div><b id="g8"></b><span>total play time</span></div></div></div>`;
   }else{
-    p.innerHTML=seg('M',segM,[['rebrand','Rebrand'],['skills','Skill tree'],['save','Save']]);
+    p.innerHTML=seg('M',segM,[['rebrand','Rebrand'],['skills','Skill tree'],['save','Stats & save']]);
     if(segM==='rebrand'){
       p.innerHTML+=`<div class="card"><p>Start over with a new name. You lose cash, clients, deals, cities, team, businesses, properties, stocks and upgrades. You keep reputation (+10% all income each, and skill points), managers, your luxury collection, skills, achievements and perks. Unlocks at $10M earned in one run.</p>
       <div class="grid2"><div><b id="rN"></b><span>reputation now</span></div><div><b id="rG" style="color:var(--red2)"></b><span>you'd gain</span></div></div>
@@ -556,9 +566,14 @@ function build(){
       <div class="tree">${SKILLS.map(B=>`<div class="br"><h5>${B.b}</h5>${B.k.map((k,i)=>{const own=sk(k[0]),prev=i===0||sk(B.k[i-1][0]),can=!own&&prev&&pts>=k[3];
         return `<button class="node ${own?'own':can?'can':''} ${!own&&!prev?'lock':''}" data-skill="${k[0]}"><b>${k[1]}</b>${k[2]}<br><span class="c">${own?'Owned':k[3]+' pt'+(k[3]>1?'s':'')}</span></button>`}).join('')}</div>`).join('')}</div>`;
     }else{
-      p.innerHTML+=`<div class="card"><h3>Back up your save</h3><p>Your progress also saves to your Claude account. For extra safety, copy this code into your notes; paste it back here to restore it.</p>
+      const T=tst(),fd=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+      p.innerHTML+=`<div class="card"><h3>Your play stats</h3><p>Testing the game? Send these to Jaxson.</p>
+      <div class="list"><div><span>Started</span><span>${fd(T.first)}</span></div><div><span>Days played</span><span>${T.days.length}</span></div><div><span>Came back another day</span><span>${T.days.length>1?'Yes':'Not yet'}</span></div><div><span>Sessions</span><span>${T.ses}</span></div><div><span>Time played</span><span>${dur(T.act*1000)}</span></div><div><span>Longest session</span><span>${dur(T.long*1000)}</span></div><div><span>Last played</span><span>${fd(T.lastAct)}</span></div></div>
+      <button class="btn" id="shst">Send my stats</button></div>
+      <div class="card"><h3>Back up your save</h3><p>Your progress also saves to your Claude account. For extra safety, copy this code into your notes; paste it back here to restore it.</p>
       <button class="btn ghost" id="cp">Copy save code</button><textarea id="code" placeholder="Paste a save code here"></textarea><button class="btn ghost" id="ld">Load save code</button></div>
       <div class="card"><h3>Reset everything</h3><p>Wipes your whole save, reputation, skills and collection included.</p><button class="btn ghost" id="wipe">Reset game</button></div>`;
+      el('shst').onclick=()=>{const t=tstText();if(navigator.share)navigator.share({text:t}).catch(()=>{});else Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>toast('Stats copied: paste them in a text'),()=>toast("Couldn't copy, take a screenshot instead"))};
       el('cp').onclick=()=>{save(true);const c=btoa(unescape(encodeURIComponent(JSON.stringify(s))));el('code').value=c;
         Promise.resolve().then(()=>navigator.clipboard.writeText(c)).then(()=>toast('Save code copied'),()=>{el('code').select();toast('Code is in the box: select all and copy')})};
       el('ld').onclick=e=>{const b=e.target;let r;try{r=JSON.parse(decodeURIComponent(escape(atob(el('code').value.trim()))))}catch(_){toast("That code doesn't look right");return}
@@ -590,7 +605,7 @@ el('panel').addEventListener('click',e=>{
   if(d.cat){luxCat=d.cat;build();return}
   if(d.own){luxOwned=!luxOwned;build();return}
   if(d.ag!=null){const i=+d.ag,A=AG[i],n=amt(A.c,A.g,s.ag[i]),c=costN(A.c,A.g,s.ag[i],n);if(s.cash>=c){const m0=callerMs();s.cash-=c;s.ag[i]+=n;if(i===0&&callerMs()>m0)bigJump('Callers ×2 speed',`${s.ag[0]} callers on the phones`);tick()}}
-  if(d.u!=null){const u=UP[+d.u],l=s.u[u.k],c=u.c(l);if(l<u.max&&s.cash>=c){s.cash-=c;s.u[u.k]++;if(u.k==='tier')bigJump(`${TIERS[s.u.tier]} plans`,'Every client now pays ×2.5');if(u.k==='office')bigJump('Bigger office','Every care plan ×2');tick()}}
+  if(d.u!=null){const u=UP[+d.u],l=s.u[u.k],c=u.c(l);if(l<u.max&&s.cash>=c){s.cash-=c;s.u[u.k]++;if(u.k==='tier')bigJump(`${TIERS[s.u.tier]} plans`,'Every client now pays ×2');if(u.k==='office')bigJump('Bigger office','Every care plan ×1.5');tick()}}
   if(d.bbuy!=null){const i=+d.bbuy,B=BIZ[i],b=s.biz[i],mul=bizCostMul(i),n=amt(B.c,B.g,b.n,mul),c=costN(B.c,B.g,b.n,n)*mul;if(s.cash>=c){const t0=bizT(i);s.cash-=c;b.n+=n;if(bizT(i)<t0)bigJump(`${B.n} ×2 speed`,`You own ${b.n}`);tick()}}
   if(d.mgr!=null){const i=+d.mgr;if(mgrOf(i)||s.biz[i].m){segB='mgr';build();return}const c=mgrCost(i);if(s.biz[i].n&&s.cash>=c){s.cash-=c;s.biz[i].m=1;toast(`Manager hired: ${BIZ[i].n} now run themselves`);tick()}}
   if(d.run!=null){const b=s.biz[+d.run];if(b.n&&!auto(+d.run)&&!b.on&&!bizPaused()){b.on=1;b.p=0;tick()}}
