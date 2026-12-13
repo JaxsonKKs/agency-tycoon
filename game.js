@@ -99,7 +99,7 @@ const LUX=[
 const LUXB=.03;
 const CITIES=[
  {n:'Stony Plain',x:112,y:121,c:0,pm:1,cap:0,dm:1},
- {n:'Edmonton',x:124,y:113,c:8e6,pm:1.2,cap:8,dm:1.6},
+ {n:'Edmonton',x:124,y:113,c:1.5e6,pm:1.2,cap:8,dm:1.6},
  {n:'Calgary',x:118,y:142,c:8e6,pm:1.25,cap:15,dm:2.5},
  {n:'Saskatoon',x:166,y:128,c:1e8,pm:1.2,cap:20,dm:3.5},
  {n:'Vancouver',x:60,y:146,c:1.5e9,pm:1.35,cap:40,dm:6},
@@ -128,7 +128,7 @@ const FIRST=['Ava','Liam','Noah','Maya','Ethan','Zoe','Owen','Leah','Jace','Nina
 const LAST=['Bennett','Okafor','Tremblay','Nguyen','Singh','Kowalski','Fraser','Dubois','Park','MacLeod','Ross','Haddad','Chen','Lavoie','Grant'];
 const SKILLS=[
  {b:'Sales',k:[
-  ['s1','Cold open','+5% close rate',1],['s2','Smooth talker','+25% negotiation odds',2],['s3','Big fish','Client deals worth 1.5×',3],['s4','Call floor','Team calls ×2',5]]},
+  ['s1','Cold open','+5% close rate',1],['s2','Smooth talker','Rush lasts 45s',2],['s3','Big fish','Signing fees ×2',3],['s4','Call floor','Team calls ×2',5]]},
  {b:'Operations',k:[
   ['o1','Systems','Businesses run 25% faster',1],['o2','Delegation','Manager traits 1.5× stronger',2],['o3','Night shift','Offline earnings 100%, 8 hours',3],['o4','Franchise','Business payouts ×2',5]]},
  {b:'Investing',k:[
@@ -201,7 +201,7 @@ const callerMs=()=>2**CMS.filter(t=>s.ag[0]>=t).length;
 const cityCalls=()=>1+s.cities.reduce((a,i)=>a+CITIES[i].cap,0)/100;
 const cityPM=()=>s.cities.reduce((a,i)=>a*CITIES[i].pm,1);
 const plan=()=>5*2**s.u.tier*(1+.1*s.ag[3])*devMult()*1.5**s.u.office*cityPM()*fxm('cli');
-const fee=()=>8*2**s.u.fee*(1+s.u.tier);
+const fee=()=>8*2**s.u.fee*(1+s.u.tier)*(sk('s3')?2:1);
 const churn=()=>Math.max(.01,.05*.97**s.ag[2]*.8**s.u.contract*(perk(5)?.7:1)*fxm('churn'));
 const callerRate=()=>.2*(1+.25*s.ag[4])*callerMs();
 const autoCalls=()=>(s.ag[0]*callerRate())*(1+.15*s.u.ref)*(sk('s4')?2:1)*cityCalls()*fxm('calls')*boostOn('c');
@@ -214,9 +214,9 @@ const full=()=>false;
 const mgrOf=i=>s.mgrs.find(m=>m.biz===i);
 const mStr=m=>RAR[m.r].m*(.2+.06*m.l)*(sk('o2')?1.5:1);
 const mEff=(i,k)=>{const m=mgrOf(i);return m&&m.t===k?mStr(m):0};
-const auto=i=>!!(s.biz[i].m||mgrOf(i));
+const auto=i=>true;const hasMgr=i=>!!(s.biz[i].m||mgrOf(i));
 function bizT(i){const b=s.biz[i];let k=0;for(const t of BMS)if(b.n>=t)k++;return BIZ[i].t/2**k/(1+mEff(i,'speed'))/(sk('o1')?1.25:1)}
-const bizPay=i=>BIZ[i].r*s.biz[i].n*mult()*(1+mEff(i,'pay'))*(sk('o4')?2:1);
+const bizPay=i=>BIZ[i].r*s.biz[i].n*mult()*(1+mEff(i,'pay'))*(sk('o4')?2:1)*(hasMgr(i)?2:1);
 const bizCostMul=i=>1-Math.min(.5,mEff(i,'cheap')/2);
 const mgrCost=i=>BIZ[i].m*(perk(7)?.5:1);
 const bizPaused=()=>fxOn('bizoff');
@@ -311,10 +311,11 @@ dial.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ================= viral ================= */
 const vb=el('viral');let vUntil=0;
-vb.onclick=()=>{const d=perk(2)?30:20;s.viral=now()+d*1000;s.vc++;vb.style.display='none';vUntil=0;s.next=now()+90000+Math.random()*120000;toast(`Viral client! 5× all income for ${d} seconds`)};
+vb.onclick=()=>{const d=perk(2)?30:20;s.viral=now()+d*1000;s.vc++;vb.style.display='none';vUntil=0;s.next=now()+90000+Math.random()*120000;bigJump('5× all income',`for ${d} seconds`,'Viral client')};
 function viralTick(n){
   if(vUntil&&n>vUntil){vb.style.display='none';vUntil=0;s.next=n+90000+Math.random()*120000}
-  if(!vUntil&&n>s.next&&s.life>300&&!viralOn()&&!modalOpen){vb.style.left=(8+Math.random()*50)+'%';vb.style.top=(28+Math.random()*40)+'%';vb.style.display='flex';vUntil=n+9000}
+  if(!vUntil&&n>s.next&&s.life>300&&!viralOn()&&!modalOpen){vb.style.left=(8+Math.random()*50)+'%';vb.style.top=(28+Math.random()*40)+'%';vb.style.display='flex';vb.style.setProperty('--t','9s');vb.classList.remove('go');void vb.offsetWidth;vb.classList.add('go');vUntil=n+9000}
+  document.body.classList.toggle('viralfx',viralOn())
 }
 
 /* ================= client deals ================= */
@@ -325,12 +326,12 @@ function makeOffer(big){
 }
 function offerTick(n){
   s.offers=s.offers.filter(o=>{if(o.exp<n){toast(`${o.name} went with another agency`);return false}return true});
-  if(n>s.nextOffer&&s.closes>=15){if(s.offers.length<3)s.offers.push(makeOffer());s.nextOffer=n+rnd(40000,90000)*(sk('s2')?.8:1)}
+  s.offers=[];if(false){if(s.offers.length<3)s.offers.push(makeOffer());s.nextOffer=n+rnd(40000,90000)*(sk('s2')?.8:1)}
   const dp=el('dealPing');
   if(s.offers.length&&!(tab==='agency'&&segA==='deals')){const o=s.offers[0];dp.style.display='flex';dp.innerHTML=`${ic('phone','style="width:18px;height:18px"')} ${s.offers.length>1?s.offers.length+' deals waiting':'Deal from '+esc(o.name)} · ${Math.ceil((o.exp-n)/1000)}s`}
   else dp.style.display='none';
 }
-el('dealPing').onclick=()=>{segA='deals';go('agency')};
+el('dealPing').style.display='none';
 function dealsTick(dtMonths){
   s.deals=s.deals.filter(d=>{d.left-=dtMonths;if(d.left<=0){if(Math.random()<.55+(sk('s2')?.15:0)){d.left=d.months;toast(`${d.name} renewed their contract`);return true}toast(`${d.name} ended their contract`);return false}return true});
 }
@@ -394,7 +395,7 @@ const ACH=[
  ...A([[1,'Headhunter'],[5,'Dream team']],()=>s.st.hired,n=>`Hire ${n} named manager${n>1?'s':''}`),
  ...A([[1,'Landlord'],[10,'Property portfolio'],[50,'Real estate mogul']],propCount,n=>`Own ${n} propert${n>1?'ies':'y'}`),
  ...A([[1,'First toy'],[4,'Collector'],[8,'High roller'],[16,'Full collection']],()=>s.lux.length,n=>`Own ${n} luxury item${n>1?'s':''}`),
- ...A([[1,'Handshake'],[10,'Rainmaker'],[50,'Key accounts']],()=>s.st.deals,n=>`Sign ${n} client deal${n>1?'s':''}`),
+ ...A([[100,'Shipped'],[1000,'Launch pad'],[10000,'Site factory']],()=>s.st.ln||0,n=>`Launch ${fmt(n)} client sites`),
  ...A([[3,'Going provincial'],[6,'Coast to coast'],[9,'Every major city']],()=>s.cities.length,n=>`Have offices in ${n} cities`),
  ...A([[1e3,'First trade win'],[1e6,'Market wizard']],()=>s.st.profit,n=>`Make ${$(n)} profit on stocks`),
  ...A([[5,'Crisis manager'],[25,'Seen it all']],()=>s.st.events,n=>`Handle ${n} events`),
@@ -430,7 +431,7 @@ const TABS=[['home','Home','home'],['agency','Agency','phone'],['biz','Business'
 el('tabs').innerHTML=TABS.map(([k,n,i])=>`<button data-t="${k}">${ic(i)}${n}</button>`).join('');
 let tab='home',mode=1,sig='',luxCat='All',luxOwned=false,segA='calls',segB='biz',segI='prop',segM='rebrand',qty=1;
 function go(t){tab=t;for(const x of el('tabs').children)x.classList.toggle('on',x.dataset.t===t);el('goGoals').classList.toggle('on',t==='goals');el('goMore').classList.toggle('on',t==='more');
-  stage.classList.toggle('show',t==='agency'&&segA==='calls');el('cb').style.display=t==='home'?'none':'';el('panel').scrollTop=0;build()}
+  stage.classList.toggle('show',t==='home');el('cb').style.display='';el('panel').scrollTop=0;build()}
 el('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 el('goGoals').onclick=()=>go(tab==='goals'?'home':'goals');el('goMore').onclick=()=>go(tab==='more'?'home':'more');
 const buyBar=()=>`<div class="buy"><span>Buy amount</span><div><button data-m="1" class="${mode===1?'on':''}">×1</button><button data-m="10" class="${mode===10?'on':''}">×10</button><button data-m="max" class="${mode==='max'?'on':''}">Max</button></div></div>`;
@@ -439,9 +440,9 @@ const amt=(c,g,o,mul=1)=>mode==='max'?Math.max(1,maxN(c,g,o,mul)):mode;
 const bizVis=()=>{const v=[];for(let i=0;i<BIZ.length;i++){v.push(i);if(!s.biz[i].n)break}return v};
 const propVis=()=>{const v=[];for(let i=0;i<PROPS.length;i++){v.push(i);if(!s.props[i].n)break}return v};
 function sigNow(){
-  if(tab==='agency')return 'ag'+segA+mode+(segA==='deals'?s.offers.map(o=>o.id+o.neg).join()+'|'+s.deals.length:'')+(segA==='cities'?s.cities.length+'|'+selCity:'');
+  if(tab==='agency')return 'ag'+mode;
   if(tab==='biz')return 'bz'+segB+bizVis().length+mode+(segB==='mgr'?s.mgrs.length+'|'+s.pool.map(p=>p.id).join()+s.mgrs.map(m=>m.biz+':'+m.l).join():s.mgrs.map(m=>m.biz).join());
-  if(tab==='invest')return 'iv'+segI+propVis().length+qty;
+  if(tab==='invest')return 'iv'+segI+propVis().length+qty+(segI==='city'?s.cities.length+'|'+selCity:'');
   if(tab==='lux')return 'lx'+s.lux.length+luxCat+luxOwned;
   if(tab==='goals')return 'g'+s.ach.length;
   if(tab==='home')return 'h'+s.ach.length;
@@ -459,10 +460,10 @@ function goals(){
 function spark(h,w=300,hh=52){const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;return h.map((v,i)=>`${(i/(h.length-1)*w).toFixed(1)},${(hh-3-(v-mn)/r*(hh-6)).toFixed(1)}`).join(' ')}
 function build(){
   const p=el('panel');sig=sigNow();
-  stage.classList.toggle('show',tab==='agency'&&segA==='calls');
+  stage.classList.toggle('show',tab==='home');
   if(tab==='home'){
-    p.innerHTML=`<div class="hero"><div class="sky">${SKY}</div><div class="in">
-      <div><div class="lab">Cash</div><div id="hcash"></div></div><span class="pill" id="hrank"></span>
+    p.innerHTML=pipeHTML()+`<div class="hero"><div class="sky">${SKY}</div><div class="in">
+      <div><div class="lab">Rank</div><div id="hcash" style="display:none"></div><span class="pill" id="hrank" style="position:static;display:inline-block;margin-top:4px"></span></div>
       <div class="two"><div><span>Net worth</span><b id="hnw"></b></div><div><span>Income</span><b id="hps"></b><small id="hcps" style="display:block;font-size:12px;color:var(--mut);margin-top:2px"></small></div></div>
       <div><div class="bar"><i id="hbar"></i></div><div class="lab" style="font-size:12px;margin-top:5px" id="hnext"></div></div></div></div>
       <div class="grid2" style="margin:10px 0">
@@ -472,39 +473,19 @@ function build(){
       <div class="card"><h3>Where your money comes from</h3><div class="brk" id="brk"></div></div>
       <div class="card"><h3>Goal progress</h3><div class="gl" id="gl"></div></div>`;
   }else if(tab==='agency'){
-    p.innerHTML=seg('A',segA,[['calls','Calls & team'],['deals','Deals'],['cities','Cities']]);
+    p.innerHTML='';segA='calls';
     if(segA==='calls'){
-      p.innerHTML+=`<div class="card pipe"><div class="pst" id="ps0"><div class="pic2">${ic('headset')}</div><b>Calls</b><small id="pr0"></small><div class="pile" id="pp0"></div><button data-bo="c" id="pb0"></button></div>
-      <div class="pst" id="ps1" data-pst="1"><div class="pic2">${ic('code')}</div><b>Build</b><small id="pr1"></small><div class="pile" id="pp1"></div><button data-bo="b" id="pb1"></button></div>
-      <div class="pst" id="ps2" data-pst="2"><div class="pic2">${ic('acct')}</div><b>Launch</b><small id="pr2"></small><div class="pile" id="pp2"></div><button data-bo="l" id="pb2"></button></div>
-      <p class="pbn" id="pbn"></p></div>
-      <div class="card"><div class="grid2">
+      p.innerHTML+=`<div class="card"><div class="grid2">
       <div><b id="a1"></b><span>clients</span></div><div><b id="a2"></b><span id="a2l">care plan / client / mo</span></div>
       <div><b id="a3"></b><span>churn per month</span></div><div><b id="a4"></b><span>real close rate · avg tap</span></div></div>
       <p id="aw" style="margin:10px 0 0;font-size:13px"></p></div><h4>Team</h4>`+buyBar()+
       AG.map((A,i)=>`<button class="row" data-ag="${i}"><span class="tile">${ic(A.ic)}<b id="ac${i}"></b></span><span><span class="nm">${A.n}</span><span class="ds" id="ad${i}"></span></span><span class="cost" id="ak${i}"></span></button>`).join('')+
       `<h4>Upgrades</h4>`+UP.map((u,j)=>`<button class="row" data-u="${j}"><span class="tile">${ic(u.ic)}<b id="ul${j}"></b></span><span><span class="nm">${u.n}</span><span class="ds" id="ud${j}"></span></span><span class="cost" id="uk${j}"></span></button>`).join('');
-    }else if(segA==='deals'){
-      p.innerHTML+=`<p class="ds" style="margin:0 2px 10px">Local businesses call in with bigger offers. Accept for a signing fee plus a monthly retainer, or negotiate for +35% (they might walk).</p>`+
-      (s.offers.length?s.offers.map(o=>`<div class="deal"><div class="top"><div class="av ${o.big?'r3':'r2'}">${esc(initials(o.name).slice(0,2))}</div><div><b>${esc(o.name)}</b><div class="ds">${esc(o.city)}${o.big?' · Big account':''}</div></div></div>
-        <div class="nums"><div><span>Signing fee</span><b>${$(o.fee*mult())}</b></div><div><span>Per month</span><b class="upc">${$(o.mo*mult())}</b></div><div><span>Contract</span><b>${o.months} mo</b></div></div>
-        <div class="acts"><button class="a" data-acc="${o.id}">Accept</button><button data-neg="${o.id}" ${o.neg?'disabled':''}>${o.neg?'Negotiated':'Negotiate'}</button><button data-dec="${o.id}">Decline</button></div>
-        <div class="timer"><i id="ot${o.id}"></i></div></div>`).join(''):`<div class="card"><p style="margin:0">No offers right now. New ones come in every minute or so once you've signed a few clients. Open more cities for bigger deals.</p></div>`)+
-      `<h4>Retainer clients · ${s.deals.length} · ${$(dealMo()*mult())}/mo</h4>`+
-      (s.deals.length?`<div class="card"><div class="list">${s.deals.map(d=>`<div><span>${esc(d.name)}<small>${esc(d.city)}</small></span><span style="text-align:right"><b style="color:var(--ink)">${$(d.mo*mult())}/mo</b><small id="dl${d.id}"></small></span></div>`).join('')}</div></div>`:'<p class="ds" style="margin:0 4px">None yet.</p>');
-    }else{
-      const ci=selCity??CITIES.findIndex((C,i)=>!s.cities.includes(i));selCity=ci<0?0:ci;const C=CITIES[selCity],own=s.cities.includes(selCity);
-      p.innerHTML+=`<div class="map">${mapSVG()}</div>
-      <div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile">${ic('pin')}</div><div><b style="font-size:18px">${C.n}</b><div class="ds">${own?'Office open':'No office yet'}</div></div></div>
-      <div class="grid2" style="margin-top:10px"><div><b>×${C.pm}</b><span>care plan prices</span></div><div><b>+${C.cap}%</b><span>calls/sec (more leads)</span></div><div><b>×${Math.sqrt(C.dm).toFixed(1)}</b><span>deal size from here</span></div><div><b>${own?'Open':$(C.c)}</b><span>${own?'status':'office cost'}</span></div></div>
-      ${own?'':`<button class="btn" id="openCity">Open ${C.n} office · ${$(C.c)}</button>`}</div>
-      <div class="grid2"><div><b>${s.cities.length}/${CITIES.length}</b><span>cities</span></div><div><b>×${cityPM().toFixed(2)}</b><span>plan price from cities</span></div></div>`;
-      const oc=el('openCity');if(oc)oc.onclick=()=>{if(s.cash>=C.c){s.cash-=C.c;s.cities.push(selCity);toast(`${C.n} office is open`);selCity=null;build()}else toast(`You need ${$(C.c)}`)};
     }
   }else if(tab==='biz'){
     p.innerHTML=seg('B',segB,[['biz','Businesses'],['mgr','Managers']]);
     if(segB==='biz'){const v=bizVis();
-      p.innerHTML+=`<p class="ds" style="margin:0 2px 8px">Tap a picture to run it, or give it a manager. Hitting 10, 25, 50, 100… owned doubles its speed.</p>`+buyBar()+
+      p.innerHTML+=`<p class="ds" style="margin:0 2px 8px">Businesses run on their own. A manager doubles what one pays, and hitting 10, 25, 50, 100… owned doubles its speed.</p>`+buyBar()+
       v.map(i=>{const B=BIZ[i],m=mgrOf(i);return `<div class="bz" id="bzc${i}"><button data-run="${i}" aria-label="Run ${B.n}">${pic(B.a,'','id="bt'+i+'"')}</button><div>
         <div class="bhd"><b>${B.n}</b><span id="bo${i}"></span></div><div class="ds" id="bx${i}" style="margin:2px 0 4px;color:var(--red2);font-size:12px"></div>
         ${m?`<div class="mtag">${esc(m.nm)} · ${MTRAITS.find(t=>t.k===m.t).n} Lv ${m.l}</div>`:''}
@@ -523,7 +504,17 @@ function build(){
       el('reroll').onclick=()=>{const c=hireCost(1)*.5;if(s.cash>=c){s.cash-=c;genPool();build()}else toast(`You need ${$(c)}`)};
     }
   }else if(tab==='invest'){
-    p.innerHTML=seg('I',segI,[['prop','Real estate'],['stock','Stock market']]);
+    p.innerHTML=seg('I',segI,[['prop','Real estate'],['stock','Stock market'],['city','Cities']]);
+    if(segI==='city'){
+      const ci=selCity??CITIES.findIndex((C,i)=>!s.cities.includes(i));selCity=ci<0?0:ci;const C=CITIES[selCity],own=s.cities.includes(selCity);
+      p.innerHTML+=`<div class="map">${mapSVG()}</div>
+      <div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile">${ic('pin')}</div><div><b style="font-size:18px">${C.n}</b><div class="ds">${own?'Office open':'No office yet'}</div></div></div>
+      <div class="grid2" style="margin-top:10px"><div><b>×${C.pm}</b><span>care plan prices</span></div><div><b>+${C.cap}%</b><span>calls/sec (more leads)</span></div><div><b>${s.cities.length}/${CITIES.length}</b><span>offices open</span></div><div><b>${own?'Open':$(C.c)}</b><span>${own?'status':'office cost'}</span></div></div>
+      ${own?'':`<button class="btn" id="openCity">Open ${C.n} office · ${$(C.c)}</button>`}</div>
+      <div class="grid2"><div><b>${s.cities.length}/${CITIES.length}</b><span>cities</span></div><div><b>×${cityPM().toFixed(2)}</b><span>plan price from cities</span></div></div>`;
+      const oc=el('openCity');if(oc)oc.onclick=()=>{if(s.cash>=C.c){s.cash-=C.c;s.cities.push(selCity);toast(`${C.n} office is open`);selCity=null;build()}else toast(`You need ${$(C.c)}`)};
+    }else
+
     if(segI==='prop'){const v=propVis();
       p.innerHTML+=`<p class="ds" style="margin:0 2px 10px">Properties pay rent every second, even offline. Upgrades double rent. Sell for 70% of the price.</p>
       <div class="grid2" style="margin-bottom:10px"><div><span>Rent income</span><b id="ir" class="upc"></b></div><div><span>Portfolio value</span><b id="iv"></b></div></div>`+
@@ -594,6 +585,10 @@ function build(){
   tick();
 }
 const gain=()=>Math.floor(Math.sqrt(s.run/1e5));
+const pipeHTML=()=>`<div class="card pipe"><div class="pst" id="ps0"><div class="pic2">${ic('headset')}</div><b>Calls</b><small id="pr0"></small><div class="pile" id="pp0"></div><button data-bo="c" id="pb0"></button></div>
+      <div class="pst" id="ps1" data-pst="1"><div class="pic2">${ic('code')}</div><b>Build</b><small id="pr1"></small><div class="pile" id="pp1"></div><button data-bo="b" id="pb1"></button></div>
+      <div class="pst" id="ps2" data-pst="2"><div class="pic2">${ic('acct')}</div><b>Launch</b><small id="pr2"></small><div class="pile" id="pp2"></div><button data-bo="l" id="pb2"></button></div>
+      <p class="pbn" id="pbn"></p></div>`;
 function pipeUI(n){const cs=autoCalls()*ecr()+tapCps()*ecr(),br=buildRate(),lr=launchRate(),rs=[cs,br,lr],q=[0,s.q1,s.q2];
   const pileH=v=>{const k=Math.min(8,Math.ceil(v));return '<i></i>'.repeat(k)+(v>=1?`<span>${fmt(Math.floor(v))}</span>`:'')};
   const bn=s.q1>Math.max(5,br*8)?1:s.q2>Math.max(5,lr*8)?2:0;
@@ -603,7 +598,7 @@ function pipeUI(n){const cs=autoCalls()*ecr()+tapCps()*ecr(),br=buildRate(),lr=l
   set('pbn',bn===1?`Bottleneck: Build. ${fmt(s.q1)} signed sites are waiting. Hire web developers or tap Build.`:bn===2?`Bottleneck: Launch. ${fmt(s.q2)} built sites are waiting. Hire account managers or tap Launch.`:`Bottleneck: Calls. Your builders are waiting on you. Hire callers or sharpen the script.`);
   const card=document.querySelector('.pipe');if(card)for(let j=0;j<2;j++){if(pipeF[j]>0&&Math.random()<Math.min(.6,pipeF[j]*3+.15)){chip(card,j)}pipeF[j]=0}}
 function chip(card,j){if(card.querySelectorAll('.chip').length>10)return;const a=el('ps'+j),b=el('ps'+(j+1)),cr=card.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
-  const c=document.createElement('div');c.className='chip';c.style.left=(ra.left-cr.left+ra.width/2-8)+'px';c.style.top=(ra.top-cr.top+30)+'px';c.style.setProperty('--dx',(rb.left-ra.left)+'px');card.appendChild(c);setTimeout(()=>c.remove(),900)}
+  const c=document.createElement('div');c.className='chip';c.style.left=(ra.left-cr.left+ra.width/2-8)+'px';c.style.top=(ra.top-cr.top+30)+'px';card.appendChild(c);const dx=rb.left-ra.left;try{c.animate([{transform:'translateX(0)',opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{transform:`translateX(${dx}px)`,opacity:0}],{duration:900,easing:'ease-in-out',fill:'forwards'})}catch(_){}setTimeout(()=>c.remove(),900)}
 function rebrand(){
   if(s.run<1e7||gain()<1)return;
   const g=gain(),nm=(el('nn').value||'').trim().slice(0,24)||s.name;
@@ -615,7 +610,7 @@ function rebrand(){
 }
 function coinAt(host,t){if(!host)return;const c=document.createElement('div');c.className='coin';c.textContent=t;c.style.left='42px';c.style.top='30px';host.appendChild(c);setTimeout(()=>c.remove(),900)}
 el('panel').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const st=e.target.closest('[data-pst]');if(!st)return;const i=+st.dataset.pst,k=1+Math.floor(s.ag[i]/10);let m;
-  if(i===1){m=Math.min(s.q1,k);s.q1-=m;s.q2+=m;pipeF[0]+=m}else{m=Math.min(s.q2,k);s.q2-=m;s.clients+=m;pipeF[1]+=m}
+  if(i===1){m=Math.min(s.q1,k);s.q1-=m;s.q2+=m;pipeF[0]+=m}else{m=Math.min(s.q2,k);s.q2-=m;s.clients+=m;pipeF[1]+=m;s.st.ln=(s.st.ln||0)+m}
   st.classList.remove('tap');void st.offsetWidth;st.classList.add('tap');if(m<=0)toast(i===1?'Nothing to build: make some calls':'Nothing built yet to launch');tick()});
 el('panel').addEventListener('change',e=>{const t=e.target;if(t.dataset.assign){const m=s.mgrs.find(x=>x.id===t.dataset.assign);if(!m)return;const v=+t.value;s.mgrs.forEach(o=>{if(o!==m&&o.biz===v&&v>=0)o.biz=-1});m.biz=v;if(v>=0)toast(`${m.nm} now runs your ${BIZ[v].n.toLowerCase()}`);build()}});
 el('panel').addEventListener('click',e=>{
@@ -626,11 +621,11 @@ el('panel').addEventListener('click',e=>{
   if(d.qty){qty=d.qty==='max'?'max':+d.qty;build();return}
   if(d.cat){luxCat=d.cat;build();return}
   if(d.own){luxOwned=!luxOwned;build();return}
-  if(d.bo){const b=s.bo[d.bo],n=now();if(b[1]<=n){b[0]=n+30000;b[1]=n+210000;bigJump('Rush ×3',['Calls','Build','Launch'][['c','b','l'].indexOf(d.bo)]+': 30 seconds of triple speed','Manager ability')}tick();return}
+  if(d.bo){const b=s.bo[d.bo],n=now();if(b[1]<=n){const du=sk('s2')?45:30;b[0]=n+du*1000;b[1]=n+210000;bigJump('Rush ×3',['Calls','Build','Launch'][['c','b','l'].indexOf(d.bo)]+`: ${du} seconds of triple speed`,'Manager ability')}tick();return}
   if(d.ag!=null){const i=+d.ag,A=AG[i],n=amt(A.c,A.g,s.ag[i]),c=costN(A.c,A.g,s.ag[i],n);if(s.cash>=c){const m0=callerMs();s.cash-=c;s.ag[i]+=n;if(i===0&&callerMs()>m0)bigJump('Callers ×2 speed',`${s.ag[0]} callers on the phones`);tick()}}
   if(d.u!=null){const u=UP[+d.u],l=s.u[u.k],c=u.c(l);if(l<u.max&&s.cash>=c){s.cash-=c;s.u[u.k]++;if(u.k==='tier')bigJump(`${TIERS[s.u.tier]} plans`,'Every client now pays ×2');if(u.k==='office')bigJump('Bigger office','Every care plan ×1.5');tick()}}
   if(d.bbuy!=null){const i=+d.bbuy,B=BIZ[i],b=s.biz[i],mul=bizCostMul(i),n=amt(B.c,B.g,b.n,mul),c=costN(B.c,B.g,b.n,n)*mul;if(s.cash>=c){const t0=bizT(i);s.cash-=c;b.n+=n;if(bizT(i)<t0)bigJump(`${B.n} ×2 speed`,`You own ${b.n}`);tick()}}
-  if(d.mgr!=null){const i=+d.mgr;if(mgrOf(i)||s.biz[i].m){segB='mgr';build();return}const c=mgrCost(i);if(s.biz[i].n&&s.cash>=c){s.cash-=c;s.biz[i].m=1;toast(`Manager hired: ${BIZ[i].n} now run themselves`);tick()}}
+  if(d.mgr!=null){const i=+d.mgr;if(mgrOf(i)||s.biz[i].m){segB='mgr';build();return}const c=mgrCost(i);if(s.biz[i].n&&s.cash>=c){s.cash-=c;s.biz[i].m=1;bigJump(`${BIZ[i].n} ×2 pay`,'Manager hired','Income jump');tick()}}
   if(d.run!=null){const b=s.biz[+d.run];if(b.n&&!auto(+d.run)&&!b.on&&!bizPaused()){b.on=1;b.p=0;tick()}}
   if(d.hire)hire(d.hire);
   if(d.lvl){const m=s.mgrs.find(x=>x.id===d.lvl);if(m&&m.l<10&&s.cash>=lvlCost(m)){s.cash-=lvlCost(m);m.l++;toast(`${m.nm} is now level ${m.l}`);build()}}
@@ -668,11 +663,11 @@ function tick(){
   if(!s.won&&s.life>=1e14){s.won=true;save(true);modal('#1 in Canada','You built the biggest agency empire in the country. Keep playing to push the numbers even higher.')}
   const T=el('tabs').children;
   el('goMore').classList.toggle('dot',(s.run>=1e7||skillPts()>0)&&tab!=='more');
-  T[2].classList.toggle('dot',tab!=='biz'&&s.biz.some((b,i)=>b.n&&!auto(i)&&!b.on));
-  T[1].classList.toggle('dot',tab!=='agency'&&(full()||s.offers.length>0));
+  T[2].classList.toggle('dot',false);
+  T[1].classList.toggle('dot',false);
   setH('stats',s.calls?`<b>${fmt(Math.floor(s.calls))}</b> calls · <b>${fmt(Math.floor(s.closes))}</b> signed · ${TIERS[s.u.tier]} plans`:'Tap the phone to cold call leads');
   if(tab==='home'){
-    set('hcash',$(s.cash));set('hrank',RANKS[ri][1]);set('hnw',$(netWorth()));set('hps',$(ps)+'/s');{const v=autoCalls()+tapCps();set('hcps',(v<10?v.toFixed(1):fmt(v))+' calls/s')}
+    pipeUI(n);set('hcash',$(s.cash));set('hrank',RANKS[ri][1]);set('hnw',$(netWorth()));set('hps',$(ps)+'/s');{const v=autoCalls()+tapCps();set('hcps',(v<10?v.toFixed(1):fmt(v))+' calls/s')}
     const nx=RANKS[ri+1];if(nx){const lo=Math.log10(Math.max(RANKS[ri][0],1)),hi=Math.log10(nx[0]),v=Math.log10(Math.max(s.life,1));el('hbar').style.width=Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+'%';set('hnext',`Next rank: ${nx[1]} at ${$(nx[0])} earned`)}else{el('hbar').style.width='100%';set('hnext','Top rank reached')}
     set('t1',`${fmt(cli()+s.deals.length)}`);set('t2',$(mrr()));set('t3',$(invested()));set('t4',$(stockValue()));set('t5',`${s.cities.length} / ${CITIES.length}`);set('t6',$(collection()));
     if(!tick.gT||n-tick.gT>1000){tick.gT=n;
@@ -683,7 +678,7 @@ function tick(){
     if(segA==='calls'){
       set('a1',`${fmt(cli())}${s.deals.length?' + '+s.deals.length:''}`);set('a2',$(plan()*mult()));set('a2l',`${TIERS[s.u.tier]} plan / client / mo`);
       set('a3',pct2(churn()));set('a4',`${pct2(ecr())} · ${$(ecr()*cpt()*fee()*mult())}`);
-      const aw=el('aw');aw.className=full()?'warn':'';pipeUI(n);
+      const aw=el('aw');aw.className='';
       set('aw',`Cold calling is the grind: ${pct(bad())} of numbers are dead and only ${pct(cr())} of real answers say yes. Your team makes ${fmt(autoCalls())} calls/sec. Signed clients wait to be built, then launched; only launched clients pay. They pay every ${MONTH}s; ${pct2(churn())} cancel each month.`);
       AG.forEach((A,i)=>{const nn=amt(A.c,A.g,s.ag[i]),c=costN(A.c,A.g,s.ag[i],nn),row=el('ac'+i).closest('.row');
         set('ac'+i,String(s.ag[i]));setRow(row,s.cash>=c);set('ad'+i,A.d());setH('ak'+i,`${$(c)}<small>hire ${nn}</small>`)});
@@ -695,14 +690,14 @@ function tick(){
     }
   }else if(tab==='biz'){
     if(segB==='biz')bizVis().forEach(i=>{const B=BIZ[i],b=s.biz[i],T_=bizT(i),mul=bizCostMul(i),nn=amt(B.c,B.g,b.n,mul),c=costN(B.c,B.g,b.n,nn)*mul,mc=mgrCost(i),au=auto(i);
-      {const nx=BMS.find(t=>b.n<t);set('bo'+i,b.n?`${b.n}${nx?'/'+nx:''} owned${au?' · auto':''}`:'Not owned');set('bx'+i,nx?`×2 speed at ${nx} owned`:'All speed boosts unlocked')}
+      {const nx=BMS.find(t=>b.n<t);set('bo'+i,b.n?`${b.n}${nx?'/'+nx:''} owned`:'Not owned');set('bx'+i,nx?`×2 speed at ${nx} owned`:'All speed boosts unlocked')}
       el('bt'+i).classList.toggle('idle',!!(b.n&&!au&&!b.on&&!bizPaused()));
       el('bp'+i).style.width=(bizPaused()?0:au&&T_<.3?100:(b.on||au?Math.min(100,b.p/T_*100):0))+'%';
       set('bv'+i,$(b.n?bizPay(i):B.r*mult()));set('bl'+i,bizPaused()?'Paused':b.on||au?tm(Math.max(0,T_-b.p)):tm(T_));
       const bb=el('bb'+i);bb.className=s.cash>=c?'can':'';setH('bb'+i,`Buy ${nn}<small>${$(c)}</small>`);
       const bm=el('bm'+i),m=mgrOf(i);
-      if(m||b.m){bm.className='done';setH('bm'+i,`${ic('mgr','style="width:15px;height:15px;vertical-align:-3px"')} ${m?'Named':'Basic'}<small>${m?'tap to manage':'runs itself'}</small>`)}
-      else{bm.className=b.n&&s.cash>=mc?'can':'';setH('bm'+i,`Basic manager<small>${$(mc)}</small>`)}});
+      if(m||b.m){bm.className='done';setH('bm'+i,`${ic('mgr','style="width:15px;height:15px;vertical-align:-3px"')} ${m?'Named':'Basic'}<small>${m?'tap to manage':'paying ×2'}</small>`)}
+      else{bm.className=b.n&&s.cash>=mc?'can':'';setH('bm'+i,`Manager ×2 pay<small>${$(mc)}</small>`)}});
     else{set('poolT',`refresh in ${tm(Math.max(0,(s.poolT-n)/1000))}`);s.pool.forEach(m=>{const b=el('hr'+m.id);if(b)b.className=s.cash>=m.c?'can':''});
       s.mgrs.forEach(m=>{const b=el('lv'+m.id);if(b&&m.l<10)b.className=s.cash>=lvlCost(m)?'can':''});if(n>s.poolT)build()}
   }else if(tab==='invest'){
@@ -713,7 +708,7 @@ function tick(){
         const b=el('pb'+i);b.className=s.cash>=c?'can':'';setH('pb'+i,`Buy<small>${$(c)}</small>`);
         const u=el('pu'+i);u.disabled=!P.n||P.l>=PMAX;u.className=P.n&&P.l<PMAX&&s.cash>=uc?'can':'';setH('pu'+i,P.l>=PMAX?'Max level<small>rent ×32</small>':`Upgrade<small>${$(uc)}</small>`);
         const sl=el('ps'+i);sl.disabled=!P.n;if(!sl.dataset.sure)setH('ps'+i,`Sell<small>${P.n?$(propSell(i)):'–'}</small>`)});
-    }else{
+    }else if(segI==='stock'){
       set('sv',$(stockValue()));const sp=el('sp');set('sp',$(s.st.profit));if(sp)sp.className=s.st.profit>=0?'upc':'dnc';
       STOCKS.forEach(S=>{const m=s.mk[S.k],h=m.h,ch=(m.p/h[Math.max(0,h.length-30)]-1),pos=s.pos[S.k]||{sh:0,avg:0};
         setH('kp'+S.k,`$${m.p<10?m.p.toFixed(2):fmt(m.p)}<small class="${ch>=0?'upc':'dnc'}">${ch>=0?'+':''}${(ch*100).toFixed(1)}%${sk('i2')?(ch>=0?' ▲':' ▼'):''}</small>`);
@@ -748,7 +743,7 @@ function frame(){
   s.clients=Math.max(0,s.clients-s.clients*churn()*dt/MONTH);
   dealsTick(dt/MONTH);
   const ac=autoCalls()*dt;s.calls+=ac;const a=addClients(ac*ecr());s.closes+=a;earn(a*fee()*m);
-  {const b=Math.min(s.q1,buildRate()*dt);s.q1-=b;s.q2+=b;pipeF[0]+=b;const l=Math.min(s.q2,launchRate()*dt);s.q2-=l;s.clients+=l;pipeF[1]+=l}
+  {const b=Math.min(s.q1,buildRate()*dt);s.q1-=b;s.q2+=b;pipeF[0]+=b;const l=Math.min(s.q2,launchRate()*dt);s.q2-=l;s.clients+=l;pipeF[1]+=l;s.st.ln=(s.st.ln||0)+l}
   if(!bizPaused())BIZ.forEach((B,i)=>{const b=s.biz[i],au=auto(i);if(!b.n||!(au||b.on))return;const T=bizT(i);b.p+=dt;
     if(b.p>=T){const luck=Math.min(.6,mEff(i,'luck')/2);let k=1;if(au){k=Math.floor(b.p/T);b.p-=k*T}else{b.on=0;b.p=0;b.end=n}
       let pay=bizPay(i)*k;if(luck&&Math.random()<luck)pay*=2;earn(pay);

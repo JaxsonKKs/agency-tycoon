@@ -94,7 +94,7 @@ box-shadow:0 0 0 8px #e5243b22,0 0 0 18px #e5243b0e,0 10px 30px #e5243b44,inset 
   <button id="dial" aria-label="Make a call"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></button>
   <div class="lbl" id="stats">Tap the phone to cold call leads</div>
 </div>
-<button id="viral"><svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Viral client!</button>
+<button id="viral"><span class="vi"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span class="vt"><b>Viral client!</b><small>Tap for 5× income</small></span><i class="vbar"></i></button>
 <button id="dealPing"></button>
 
 <style>
@@ -335,6 +335,18 @@ nav button.dot::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);
 .pbn{grid-column:1/-1;margin:2px 2px 0;font-size:12.5px;color:var(--mut)}
 .chip{position:absolute;width:16px;height:12px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #e5243b;pointer-events:none;animation:chipm .9s ease-in-out forwards}
 @keyframes chipm{from{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}to{transform:translateX(var(--dx));opacity:0}}
+#viral{display:none;align-items:center;gap:10px;padding:10px 16px 12px 10px;border-radius:18px;background:#fff;color:#0b0b0d;font-weight:800;z-index:8;overflow:hidden;animation:vpop .35s cubic-bezier(.2,1.6,.4,1),vbob 1.4s ease-in-out .35s infinite;box-shadow:0 0 0 3px #e5243b,0 0 0 9px rgba(229,36,59,.25),0 12px 30px rgba(0,0,0,.6)}
+#viral .vi{width:38px;height:38px;border-radius:12px;background:#e5243b;display:grid;place-items:center;animation:vring .6s ease-in-out infinite}
+#viral .vi svg{width:22px;height:22px;fill:#fff}
+#viral .vt{display:flex;flex-direction:column;text-align:left;line-height:1.1}#viral .vt b{font-size:16px;color:#e5243b;font-weight:900}#viral .vt small{font-size:12px;color:#444;font-weight:700;margin-top:2px}
+#viral .vbar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#e5243b;transform-origin:left}
+#viral.go .vbar{animation:vbar var(--t,9s) linear forwards}
+@keyframes vbar{to{transform:scaleX(0)}}
+@keyframes vpop{from{transform:scale(.3);opacity:0}}
+@keyframes vbob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
+@keyframes vring{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+body.viralfx::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:7;box-shadow:inset 0 0 0 3px #e5243b,inset 0 0 60px rgba(229,36,59,.45);animation:vfx 1s ease-in-out infinite}
+@keyframes vfx{50%{box-shadow:inset 0 0 0 3px #e5243b,inset 0 0 110px rgba(229,36,59,.6)}}
 </style>
 <script src="art.js"></script>
 <script src="game.js"></script>
