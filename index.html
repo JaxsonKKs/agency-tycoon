@@ -320,6 +320,21 @@ nav button.dot::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);
 .jump span{display:block;margin-top:4px;font-size:15px;font-weight:700;color:#fff}
 @keyframes jf{0%{opacity:0;background-color:rgba(255,255,255,.35)}8%{opacity:1}20%{background-color:transparent}80%{opacity:1}100%{opacity:0}}
 @keyframes jp{0%{transform:scale(.6)}25%{transform:scale(1.08)}35%{transform:scale(1)}100%{transform:scale(1)}}
+.pipe{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:clip;flex-shrink:0}
+.pst{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 8px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center;user-select:none;-webkit-user-select:none;transition:transform .08s}
+.pst[data-pst]{cursor:pointer}.pst.tap{transform:scale(.95)}
+.pst.bn{border-color:#e5243b;box-shadow:0 0 0 1px rgba(229,36,59,.35) inset;animation:bnp 1.6s ease-in-out infinite}
+@keyframes bnp{50%{box-shadow:0 0 0 3px rgba(229,36,59,.25) inset}}
+.pic2{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#1c0f12;border:1px solid #3a1a20}.pic2 .ico{width:22px;height:22px}
+.pst b{font-size:14px}.pst small{font-size:11px;color:var(--mut)}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:16px;max-width:64px;align-items:center}
+.pile i{width:7px;height:7px;border-radius:2px;background:#e5243b;opacity:.85}
+.pile span{width:100%;font-size:11px;font-weight:800;color:#fff}
+.pst button{margin-top:auto;width:100%;font-size:11px;font-weight:800;padding:7px 4px;border-radius:9px;background:#e5243b;color:#fff}
+.pst button:disabled{background:#232327;color:var(--mut)}.pst button.on{background:#fff;color:#e5243b}
+.pbn{grid-column:1/-1;margin:2px 2px 0;font-size:12.5px;color:var(--mut)}
+.chip{position:absolute;width:16px;height:12px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #e5243b;pointer-events:none;animation:chipm .9s ease-in-out forwards}
+@keyframes chipm{from{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}to{transform:translateX(var(--dx));opacity:0}}
 </style>
 <script src="art.js"></script>
 <script src="game.js"></script>
